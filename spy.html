@@ -126,6 +126,9 @@ h1{font-size:clamp(23px,7vw,30px)}
     <div class="row"><div class="lbl">تعداد جاسوس‌ها</div><div class="stepper" id="sSpies"></div></div>
     <div class="row"><div class="lbl">زمان گفتگو<small>به دقیقه</small></div><div class="stepper" id="sTime"></div></div>
     <div class="row"><div class="lbl">راهنما برای جاسوس<small>جاسوس دسته‌بندی را می‌بیند</small></div><button class="toggle" id="hint"></button></div>
+    <div class="row"><div class="lbl">جاسوس‌ها همدیگر را بشناسند<small>هر جاسوس اسم بقیه‌ی جاسوس‌ها را می‌بیند</small></div><button class="toggle" id="know"></button></div>
+    <div class="row"><div class="lbl">🎩 رئیس جاسوس‌ها<small>یکی از جاسوس‌ها سرنخ اضافه می‌گیرد</small></div><button class="toggle" id="boss"></button></div>
+    <div id="bossOpts" style="margin-top:10px"><div class="chips" id="bossHint"></div></div>
   </div>
   <div class="card">
     <h2>دسته‌بندی‌ها</h2>
@@ -286,8 +289,15 @@ const T=stepper($('#sTime'),1,15,saved.t);
 const ed=namesEditor($('#nameIn'),$('#addBtn'),$('#names'),'spyNames');
 const useNames=()=>ed.names.length>=3;
 ed.onchange=n=>{const on=n.length>=3;$('#countRow').style.display=on?'none':'';if(on)P.set(Math.min(20,n.length));$('#nameNote').textContent=on?'تعداد بازیکنان: '+fa(Math.min(20,n.length))+' نفر — به ترتیب همین اسم‌ها':(n.length?'حداقل ۳ اسم لازم است؛ وگرنه بازیکنان شماره‌دار می‌شوند.':'اگر اسم‌ها را به ترتیب نشستن وارد کنید، گوشی به همان ترتیب دست‌به‌دست می‌شود.')};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pname=i=>G.names?G.names[i]:'بازیکن '+fa(i+1);
 let hint=saved.h;const hb=$('#hint');hb.classList.toggle('on',hint);hb.onclick=()=>{hint=!hint;hb.classList.toggle('on',hint)};
+let know=!!saved.k,boss=!!saved.b,bossHint=saved.bh||'len';
+const kb=$('#know');kb.classList.toggle('on',know);kb.onclick=()=>{know=!know;kb.classList.toggle('on',know)};
+const bb=$('#boss');const bossUI=()=>{bb.classList.toggle('on',boss);$('#bossOpts').style.display=boss?'':'none'};bb.onclick=()=>{boss=!boss;bossUI()};bossUI();
+const BH={len:'تعداد حروف کلمه',letter:'یکی از حروف کلمه',both:'هر دو'};
+const bhBox=$('#bossHint');Object.entries(BH).forEach(([k,l])=>{const b=document.createElement('button');b.className='chip'+(k===bossHint?' on':'');b.textContent=l;b.onclick=()=>{bossHint=k;[...bhBox.children].forEach(c=>c.classList.remove('on'));b.classList.add('on')};bhBox.appendChild(b)});
+const letters=w=>[...w.replace(/[\s\u200c\u200f\u200e]/g,'')];
 let cats=new Set(saved.c);
 const catBox=$('#cats');
 Object.entries(WORDS).forEach(([k,c])=>{const b=document.createElement('button');b.className='chip'+(cats.has(k)?' on':'');b.textContent=c.e+' '+c.t;b.onclick=()=>{cats.has(k)?cats.delete(k):cats.add(k);b.classList.toggle('on',cats.has(k))};catBox.appendChild(b)});
@@ -295,12 +305,13 @@ Object.entries(WORDS).forEach(([k,c])=>{const b=document.createElement('button')
 let G={},used=store.get('spyUsed',[]);
 function newRound(){
   const keys=[...cats];if(!keys.length){keys.push('places');cats.add('places')}
-  store.set('spy',{p:P.v,s:S.v,t:T.v,h:hint,c:keys});
+  store.set('spy',{p:P.v,s:S.v,t:T.v,h:hint,c:keys,k:know,b:boss,bh:bossHint});
   let pool=[];keys.forEach(k=>WORDS[k].w.forEach(w=>pool.push([k,w])));
   let fresh=pool.filter(x=>!used.includes(x[1]));if(!fresh.length){used=[];fresh=pool}
   const [cat,word]=pick(fresh);used.push(word);store.set('spyUsed',used.slice(-150));
   const spies=shuffle([...Array(P.v).keys()]).slice(0,S.v);
-  G={n:P.v,cat,word,spies,i:0,secs:T.v*60,left:T.v*60,names:useNames()?ed.names.slice(0,20):null};
+  const L=letters(word);
+  G={n:P.v,cat,word,spies,i:0,secs:T.v*60,left:T.v*60,names:useNames()?ed.names.slice(0,20):null,boss:boss?spies[0]:-1,bLen:L.length,bLetter:pick(L)};
   nextPass();
 }
 function nextPass(){
@@ -313,7 +324,10 @@ $('#seeBtn').onclick=()=>{
   const isSpy=G.spies.includes(G.i);const box=$('#cardBox');
   box.className='reveal '+(isSpy?'spy':'shown');
   box.innerHTML=isSpy
-   ?'<div class="emoji">🕵️</div><div class="big">تو جاسوسی!</div><p style="margin:0;color:#ffffffcc">کلمه را نمی‌دانی. از حرف‌های بقیه حدسش بزن و لو نرو.</p>'+(hint?'<div class="pill" style="background:#ffffff1a;color:#fff;border:0">دسته‌بندی: '+WORDS[G.cat].t+'</div>':'')
+   ?(G.boss===G.i?'<div class="emoji">🎩</div><div class="big">تو رئیس جاسوس‌هایی!</div>':'<div class="emoji">🕵️</div><div class="big">تو جاسوسی!</div>')+'<p style="margin:0;color:#ffffffcc">کلمه را نمی‌دانی. از حرف‌های بقیه حدسش بزن و لو نرو.</p>'
+     +(G.boss===G.i?'<div class="pill" style="background:#ffb64833;color:#ffd89a;border:0;font-size:16px">'+(bossHint!=='letter'?'کلمه '+fa(G.bLen)+' حرف دارد':'')+(bossHint==='both'?' · ':'')+(bossHint!=='len'?'یکی از حروفش: «'+G.bLetter+'»':'')+'</div>':'')
+     +(hint?'<div class="pill" style="background:#ffffff1a;color:#fff;border:0">دسته‌بندی: '+WORDS[G.cat].t+'</div>':'')
+     +(know&&G.spies.length>1?'<div class="pill" style="background:#ffffff1a;color:#fff;border:0">جاسوس‌های دیگر: '+G.spies.filter(x=>x!==G.i).map(x=>esc(pname(x))+(x===G.boss?' 🎩':'')).join('، ')+'</div>':'')
    :'<div class="emoji">'+WORDS[G.cat].e+'</div><div style="color:#ffffffcc">کلمه‌ی تو:</div><div class="big"></div><div class="pill" style="background:#0003;color:#fff;border:0">'+WORDS[G.cat].t+'</div>';
   if(!isSpy)box.querySelector('.big').textContent=G.word;
   $('#cardCount').textContent=pname(G.i);
@@ -332,7 +346,7 @@ $('#timerBtn').onclick=()=>{
     if(G.left<=0){stopTimer();beep(440,.6);setTimeout(()=>beep(330,.8),300);$('#timerBtn').textContent='زمان تمام شد!';}
   },1000);
 };
-$('#endBtn').onclick=()=>{stopTimer();$('#resWord').textContent=G.word;$('#resCat').textContent=WORDS[G.cat].e+' '+WORDS[G.cat].t;$('#resSpies').textContent=G.spies.sort((a,b)=>a-b).map(i=>pname(i)).join(' و ');show('result')};
+$('#endBtn').onclick=()=>{stopTimer();$('#resWord').textContent=G.word;$('#resCat').textContent=WORDS[G.cat].e+' '+WORDS[G.cat].t;$('#resSpies').textContent=G.spies.sort((a,b)=>a-b).map(i=>pname(i)+(i===G.boss?' 🎩':'')).join(' و ');show('result')};
 $('#startBtn').onclick=newRound;$('#againBtn').onclick=newRound;
 function confirmExit(){$('#exitM').classList.add('on')}
 gameMenu({restart:newRound,restartText:'یک کلمه‌ی جدید انتخاب و کارت‌ها دوباره پخش می‌شود.',stop:stopTimer});
