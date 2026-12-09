@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="دورهمی">
+<meta name="theme-color" content="#13111c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>چیستان و معما</title>
+<style>
+@font-face{font-family:"Vazirmatn";src:url("fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#13111c;--card:#1f1c2e;--card2:#2a2640;--line:#3a3555;--text:#f5f2ff;--muted:#a49ec4;--ok:#22c986;--bad:#ff5a6a;--warn:#ffb648}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Vazirmatn",Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 70%),var(--bg);background-attachment:fixed}
+.wrap{max-width:520px;margin:0 auto;min-height:calc(100vh - 40px);min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;gap:14px;animation:fade .25s ease}
+.screen.on{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:30px;margin:6px 0 0;font-weight:900;text-align:center}
+.sub{color:var(--muted);text-align:center;margin:0 0 6px;font-size:15px}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row+.row{margin-top:14px}
+.lbl{font-size:16px;font-weight:600}
+.lbl small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.stepper{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:14px;padding:4px}
+.stepper button{width:40px;height:40px;border:0;border-radius:11px;background:var(--line);color:var(--text);font-size:22px;font-family:inherit;cursor:pointer}
+.stepper button:active{transform:scale(.92)}
+.stepper span{min-width:34px;text-align:center;font-size:19px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card2);color:var(--text);padding:9px 14px;border-radius:999px;font-family:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:17px;font-family:inherit;font-size:19px;font-weight:800;color:#fff;background:var(--card2);cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px -8px var(--accent)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--muted);font-weight:600;font-size:16px;padding:13px}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.4}
+.grow{flex:1}
+.center{text-align:center}
+.big{font-size:clamp(30px,8.5vw,42px);font-weight:900;line-height:1.3;text-align:center;margin:0}
+.muted{color:var(--muted)}
+.pill{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--muted)}
+.toggle{position:relative;width:52px;height:30px;flex:none;border-radius:999px;background:var(--line);border:0;cursor:pointer;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:right .2s}
+.toggle.on{background:var(--accent)}.toggle.on::after{right:25px}
+input[type=text]{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;color:var(--text);font-family:inherit;font-size:17px;padding:12px 14px;outline:none;-webkit-user-select:text;user-select:text}
+input[type=text]:focus{border-color:var(--accent)}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.name{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px;font-size:15px}
+.name button{border:0;background:var(--line);color:var(--text);width:24px;height:24px;border-radius:50%;font-size:14px;cursor:pointer;line-height:1}
+.reveal{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:28px;padding:20px 16px;min-height:min(46vh,380px)}
+.cover{background:var(--card);border:2px dashed var(--line)}
+.shown{background:linear-gradient(160deg,var(--accent),var(--accent2))}
+.emoji{font-size:58px;line-height:1}
+.timer{direction:ltr;unicode-bidi:isolate;font-size:84px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.list{display:flex;flex-direction:column;gap:8px}
+.li{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border-radius:14px;padding:11px 14px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
+.modal.on{display:flex}
+.modal .card{width:100%;max-width:520px;max-height:85vh;overflow:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+.icon{border:0;background:var(--card2);color:var(--text);width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer;font-family:inherit}
+p{line-height:1.9}
+
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{overflow-x:clip;overscroll-behavior-y:none}
+.big,h1,.prompt,.w{overflow-wrap:anywhere}
+h1{font-size:clamp(23px,7vw,30px)}
+.emoji{font-size:clamp(42px,13vw,58px)}
+.btn{font-size:clamp(16px,4.7vw,19px);padding:clamp(12px,3.6vw,17px)}
+.btn.small{font-size:14px;padding:10px;font-weight:600}
+.card{padding:clamp(12px,3.6vw,16px)}
+.timer{font-size:clamp(54px,19vw,84px)}
+.lbl{font-size:clamp(14px,4.2vw,16px)}
+.modal .card{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sheetBtns{display:flex;flex-direction:column;gap:10px}
+.gmb{font-size:20px;flex:none}
+.topbar{gap:8px;min-height:40px}
+.rctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;font-size:12.5px}
+.rbtns{display:flex;gap:6px}
+.mini-btn{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:5px 11px;font-family:inherit;font-size:13px;cursor:pointer}
+.name{padding:0;gap:0;overflow:hidden}
+.name .nt{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;font-family:inherit;font-size:15px;padding:7px 12px 7px 6px;cursor:pointer;width:auto;height:auto;border-radius:0}
+.name .ck{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);font-size:12px}
+.name.on{border-color:var(--accent)}.name.on .ck{background:var(--accent);border-color:var(--accent);color:#fff}
+.name.off{opacity:.5}.name.off .nm{text-decoration:line-through}
+.name .ne{border:0;border-right:1px solid var(--line);background:transparent;color:var(--muted);width:auto;height:auto;border-radius:0;padding:7px 10px;font-size:14px;cursor:pointer}
+@media (max-height:700px){.screen{gap:10px}.reveal{padding:16px 14px;gap:8px}.emoji{font-size:44px}h1{font-size:23px;margin-top:0}.sub{font-size:14px}.btn{padding:12px}}
+@media (max-height:600px){.emoji{font-size:36px}.big{font-size:clamp(26px,8vw,34px)}.timer{font-size:52px}.reveal{min-height:0!important}}
+@media (max-width:340px){.stepper button{width:34px;height:34px}.chip{padding:7px 11px;font-size:14px}}
+
+.actbar{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding-top:12px;background:linear-gradient(to top,var(--bg) 78%,rgba(19,17,28,0))}
+@media (max-height:640px){.reveal p{font-size:13.5px;line-height:1.7}.card{padding:10px 12px}.li{padding:8px 12px}.screen{gap:8px}.topbar{min-height:36px}.icon{width:36px;height:36px}}
+@media (max-height:600px){.pad{min-height:104px!important;height:24vh!important}.pad3{min-height:84px!important}.tcard{padding:10px!important;gap:6px!important}.forb div{padding:4px!important;font-size:17px!important}.prompt{font-size:22px}}
+
+.home{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
+:root{--accent:#8b5cf6;--accent2:#22c55e;--glow:rgba(139,92,246,.28)}
+.reveal.rd{background:linear-gradient(160deg,#7c3aed,#0f766e);color:#fff}
+.reveal .kind{font-size:15px;font-weight:700;color:#ffffffcc}
+.ans{background:#0003;border-radius:18px;padding:12px 16px;font-size:clamp(19px,5.5vw,24px);font-weight:800;line-height:1.7;display:none}
+.ans.on{display:block;animation:fade .3s}
+.ans small{display:block;font-size:14px;font-weight:400;opacity:.9;margin-top:4px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pgrid button{border:1.5px solid var(--line);background:var(--card2);color:var(--text);border-radius:14px;padding:11px 6px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgrid button:active{background:var(--ok);color:#fff}
+.reveal.done{flex:none;min-height:0}
+.timer.sm{font-size:clamp(28px,8vw,36px);direction:ltr;text-align:center;font-weight:900;color:#fff}
+
+.reveal .prompt{font-size:clamp(21px,6.2vw,27px);font-weight:800;line-height:1.75}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="screen on" id="setup">
+  <div class="topbar"><a class="icon home" href="./" aria-label="خانه">🏠</a><span></span></div>
+  <div class="emoji center" style="margin-top:8px">🧩</div>
+  <h1>چیستان و معما</h1>
+  <p class="sub">چیستان را بلند بخوانید؛ هر کس زودتر درست گفت، امتیاز می‌گیرد!</p>
+  <div class="card">
+    <h2>نوع سؤال‌ها</h2>
+    <div class="chips" id="kinds"></div>
+  </div>
+  <div class="card">
+    <h2>بازیکنان (اختیاری، برای امتیاز)</h2>
+    <div class="row" style="gap:8px"><input type="text" id="nameIn" placeholder="اسم بازیکن…" enterkeyhint="done"><button class="icon" id="addBtn" style="width:52px;height:48px;background:var(--accent)">＋</button></div>
+    <div class="names" id="names"></div>
+  </div>
+  <div class="card">
+    <div class="row"><div class="lbl">زمان فکر کردن<small>صفر یعنی بدون تایمر</small></div><div class="stepper" id="sT"></div></div>
+  </div>
+  <button class="btn primary" id="startBtn">شروع</button>
+</section>
+
+<section class="screen" id="play">
+  <div class="topbar"><span class="pill" id="cnt"></span><button class="icon" id="boardBtn" onclick="openBoard()">🏆</button></div>
+  <div class="reveal rd" id="rv">
+    <div class="kind" id="kind"></div>
+    <div class="prompt" id="qText"></div>
+    <div class="timer sm" id="tm"></div>
+    <div class="ans" id="ans"></div>
+  </div>
+  <div class="actbar" id="bar1"><button class="btn primary" id="showBtn">👀 نشان دادن جواب</button></div>
+  <div id="whoBox" style="display:none"><p class="muted center" style="margin:0 0 6px;font-size:14px">چه کسی درست گفت؟</p><div class="pgrid" id="pgrid"></div></div>
+  <div class="actbar" id="bar2" style="display:none"><button class="btn" id="noneBtn">کسی نگفت · بعدی ←</button></div>
+</section>
+
+</div>
+<div class="modal" id="boardM" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="card"><h2>🏆 امتیازها</h2><div class="list" id="board"></div><div style="height:12px"></div><button class="btn primary" onclick="$('#boardM').classList.remove('on')">بستن</button></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let _ac;
+function beep(f=880,d=.15,v=.25){try{_ac=_ac||new(window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();const o=_ac.createOscillator(),g=_ac.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(_ac.destination);const t=_ac.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+function stepper(el,min,max,val,on){el.innerHTML='<button type="button">+</button><span></span><button type="button">−</button>';const sp=el.querySelector('span');const st={v:val,min,max,set(x){st.v=Math.max(st.min,Math.min(st.max,x));sp.textContent=fa(st.v);on&&on(st.v)}};const [p,m]=el.querySelectorAll('button');p.onclick=()=>st.set(st.v+1);m.onclick=()=>st.set(st.v-1);st.set(val);return st}
+function fmt(s){s=Math.max(0,s);return fa(Math.floor(s/60))+':'+fa(String(s%60).padStart(2,'0'))}
+function namesEditor(input,addBtn,box,key){
+ let R=store.get('roster',null);
+ if(!Array.isArray(R)){const old=store.get('players',null)||store.get(key,[]);R=(old||[]).map(n=>({n,on:true}))}
+ const ctr=document.createElement('div');ctr.className='rctl';box.parentNode.insertBefore(ctr,box);
+ function save(){store.set('roster',R);render()}
+ function render(){
+  box.innerHTML='';
+  R.forEach((p,i)=>{const d=document.createElement('div');d.className='name'+(p.on?' on':' off');
+   d.innerHTML='<button type="button" class="nt" aria-pressed="'+p.on+'"><span class="ck">'+(p.on?'✓':'')+'</span><span class="nm"></span></button><button type="button" class="ne" aria-label="ویرایش">✎</button>';
+   d.querySelector('.nm').textContent=p.n;
+   d.querySelector('.nt').onclick=()=>{p.on=!p.on;save()};
+   d.querySelector('.ne').onclick=()=>editName(i);
+   box.appendChild(d)});
+  const a=R.filter(p=>p.on).length;
+  ctr.innerHTML=R.length?'<span class="muted">'+fa(a)+' از '+fa(R.length)+' نفر فعال · برای فعال/غیرفعال کردن روی اسم بزنید</span><span class="rbtns"><button type="button" class="mini-btn" data-a="1">همه</button><button type="button" class="mini-btn" data-a="0">هیچ‌کدام</button></span>':'';
+  ctr.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{R.forEach(p=>p.on=b.dataset.a==='1');save()});
+  ed.onchange&&ed.onchange(ed.names)}
+ function add(){const v=input.value.trim();if(!v)return;v.split(/[،,\n]/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const f=R.find(p=>p.n===s);if(f)f.on=true;else R.push({n:s,on:true})});input.value='';save();input.focus()}
+ function editName(i){const p=R[i];sheet({title:'ویرایش اسم',input:p.n,buttons:[
+   {label:'ذخیره',cls:'primary',fn:v=>{v=(v||'').trim();if(v&&!R.some((q,k)=>k!==i&&q.n===v))p.n=v;save()}},
+   {label:'حذف این اسم',cls:'bad',confirm:'«'+p.n+'» از فهرست حذف شود؟',fn:()=>{R.splice(i,1);save()}},
+   {label:'انصراف',cls:'ghost'}]})}
+ addBtn.onclick=add;input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+ const ed={get names(){return R.filter(p=>p.on).map(p=>p.n)},get all(){return R},render,onchange:null};setTimeout(render);return ed}
+function sheet(o){let m=document.getElementById('sheetM');if(!m){m=document.createElement('div');m.className='modal';m.id='sheetM';m.innerHTML='<div class="card"></div>';document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)close()})}
+ const c=m.firstChild;c.innerHTML='';const close=()=>{m.classList.remove('on');o.onclose&&o.onclose()};
+ const h=document.createElement('h2');h.textContent=o.title;c.appendChild(h);
+ if(o.text){const p=document.createElement('p');p.className='muted';p.style.margin='0 0 12px';p.textContent=o.text;c.appendChild(p)}
+ let inp=null;if(o.input!=null){inp=document.createElement('input');inp.type='text';inp.value=o.input;inp.style.marginBottom='12px';c.appendChild(inp)}
+ const col=document.createElement('div');col.className='sheetBtns';c.appendChild(col);
+ o.buttons.forEach(b=>{const x=document.createElement('button');x.type='button';x.className='btn '+(b.cls||'');x.textContent=b.label;
+  x.onclick=()=>{if(b.confirm){sheet({title:b.confirm,text:b.confirmText||'',buttons:[{label:b.yes||'بله',cls:'bad',fn:()=>{b.fn&&b.fn(inp&&inp.value)}},{label:'نه، برگرد',cls:'ghost',stay:true,fn:()=>sheet(o)}],onclose:o.onclose});return}
+   if(b.stay){b.fn&&b.fn();return}close();b.fn&&b.fn(inp&&inp.value)};col.appendChild(x)});
+ m.classList.add('on')}
+let _gm=null;
+function gameMenu(opts){_gm=opts;
+ document.querySelectorAll('section.screen').forEach(sc=>{if(sc.id==='setup'||sc.dataset.nomenu!=null)return;
+  let tb=sc.querySelector(':scope > .topbar');if(!tb){tb=document.createElement('div');tb.className='topbar';tb.innerHTML='<span></span>';sc.prepend(tb)}
+  tb.querySelectorAll('.icon').forEach(b=>{if(b.textContent.trim()==='✕')b.remove()});
+  const b=document.createElement('button');b.type='button';b.className='icon gmb';b.setAttribute('aria-label','منو');b.textContent='☰';b.onclick=openGameMenu;tb.appendChild(b)})}
+function openGameMenu(){const o=_gm||{};o.pause&&o.pause();
+ const btns=[{label:'▶️ ادامه‌ی بازی',cls:'primary'}];
+ if(o.restart)btns.push({label:'🔄 شروع دوباره',confirm:'بازی از اول شروع شود؟',confirmText:o.restartText||'امتیازها و وضعیت فعلی پاک می‌شود.',yes:'بله، از اول',fn:()=>{o.stop&&o.stop();o.restart()}});
+ btns.push({label:'⚙️ برگشت به تنظیمات بازی',confirm:'از این دور خارج شوید؟',confirmText:'وضعیت فعلی بازی پاک می‌شود.',yes:'بله، خروج',fn:()=>{o.stop&&o.stop();(o.setup||(()=>show('setup')))()}});
+ btns.push({label:'🏠 صفحه‌ی اصلی بازی‌ها',cls:'ghost',confirm:'به صفحه‌ی اصلی بروید؟',confirmText:'بازی فعلی بسته می‌شود.',yes:'بله، برو',fn:()=>{o.stop&&o.stop();location.href='./'}});
+ sheet({title:'منوی بازی',buttons:btns,onclose:()=>{o.resume&&o.resume()}})}
+function settingsReset(keys,after){const s=document.getElementById('setup');if(!s)return;const b=document.createElement('button');b.type='button';b.className='btn ghost small';b.textContent='↺ برگرداندن تنظیمات به حالت پیش‌فرض';
+ b.onclick=()=>sheet({title:'تنظیمات پیش‌فرض',text:'تنظیمات این بازی به حالت اول برمی‌گردد. فهرست اسم‌ها پاک نمی‌شود.',buttons:[{label:'بازنشانی',cls:'bad',fn:()=>{keys.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}},{label:'انصراف',cls:'ghost'}]});s.appendChild(b)}
+
+// k: c = چیستان کلاسیک، w = بازی با کلمات، m = معمای فکری
+const R=[
+['c','آن چیست که هر چه از آن برداری، بزرگ‌تر می‌شود؟','چاله (گودال)'],
+['c','آن چیست که دندان دارد ولی گاز نمی‌گیرد؟','شانه'],
+['c','آن چیست که یک چشم دارد ولی هیچ‌چیز نمی‌بیند؟','سوزن'],
+['c','آن چیست که هر چه بیشتر خشک می‌کند، خیس‌تر می‌شود؟','حوله'],
+['c','آن چیست که مال توست ولی دیگران بیشتر از خودت از آن استفاده می‌کنند؟','اسمت'],
+['c','آن چیست که گردن دارد ولی سر ندارد؟','بطری'],
+['c','آن چیست که کلید دارد ولی هیچ دری را باز نمی‌کند؟','صفحه‌کلید (یا پیانو)'],
+['c','آن چیست که اگر اسمش را بیاوری، از بین می‌رود؟','سکوت'],
+['c','آن چیست که بالا و پایین می‌رود ولی از جایش تکان نمی‌خورد؟','پله'],
+['c','آن چیست که دهان دارد ولی حرف نمی‌زند، بستر دارد ولی نمی‌خوابد؟','رودخانه'],
+['c','آن چیست که پر از سوراخ است ولی باز هم آب را نگه می‌دارد؟','اسفنج'],
+['c','آن چیست که همیشه می‌آید ولی هیچ‌وقت نمی‌رسد؟','فردا'],
+['c','همه‌جا دنبالت می‌آید، ولی در تاریکی گم می‌شود. چیست؟','سایه'],
+['c','صبح با چهار پا راه می‌رود، ظهر با دو پا و شب با سه پا. چیست؟','انسان','کودکی چهار دست‌وپا، جوانی دو پا، پیری با عصا'],
+['c','آن چیست که هر چه عمرش بیشتر شود، کوتاه‌تر می‌شود؟','شمع (یا مداد)'],
+['c','بی‌بال پرواز می‌کند و بی‌چشم گریه می‌کند. چیست؟','ابر'],
+['c','برگ دارد ولی درخت نیست، حرف می‌زند ولی زبان ندارد. چیست؟','کتاب'],
+['c','اگر به آن لبخند بزنی، به تو لبخند می‌زند. چیست؟','آینه'],
+['c','بی‌آنکه تکان بخورد از شهری به شهر دیگر می‌رود. چیست؟','جاده'],
+['c','آن چیست که فقط بالا می‌رود و هیچ‌وقت پایین نمی‌آید؟','سن'],
+['c','از پَر سبک‌تر است، ولی قوی‌ترین آدم هم نمی‌تواند چند دقیقه نگهش دارد. چیست؟','نفس'],
+['c','هر چه بیشتر برداری، بیشتر از خودت جا می‌گذاری. چیست؟','قدم (ردّ پا)'],
+['c','وقتی لازمش داری دورش می‌اندازی و وقتی لازمش نداری برش می‌داری. چیست؟','لنگر کشتی'],
+['c','هر چه کثیف‌تر می‌شود، سفیدتر به نظر می‌رسد. چیست؟','تخته‌سیاه'],
+['c','آن چیست که بی‌آنکه دست بزنی، می‌شکند؟','قول (یا سکوت)'],
+['w','آن چیست که می‌خوریمش ولی خوراکی نیست؟','غصه! (قسم، سرما و زمین هم قبول است)'],
+['w','آن چیست که می‌کشیم ولی سنگین نیست؟','نفس (نقاشی و خط هم قبول است)'],
+['w','آن چیست که می‌زنیم ولی کسی دردش نمی‌آید؟','حرف (قدم، لبخند و زنگ هم قبول است)'],
+['w','آن چیست که می‌گیریم ولی با دست نمی‌گیریم؟','عکس (تصمیم و روزه هم قبول است)'],
+['w','آن چیست که می‌بریم ولی چاقو لازم ندارد؟','حسرت! (یا: بازی را می‌بریم)'],
+['w','کدام سؤال است که هیچ‌وقت نمی‌شود با «بله» جوابش را داد؟','«خوابی؟»'],
+['w','چه چیزی را می‌توانی با دست راستت بگیری ولی هرگز با دست چپت نه؟','آرنج چپت!'],
+['w','یک قایق پر از آدم است، ولی یک نفرِ «تنها» هم در آن نیست. چطور؟','همه متأهل‌اند!'],
+['m','کدام ماه سال ۲۸ روز دارد؟','همه‌ی ماه‌ها!','همه‌ی ماه‌ها حداقل ۲۸ روز دارند'],
+['m','در یک مسابقه‌ی دو، از نفر دوم سبقت می‌گیری. حالا نفر چندمی؟','دوم!','جای او را گرفته‌ای، نه جای نفر اول را'],
+['m','خروسی روی شیروانی تخم می‌گذارد. تخم به کدام طرف می‌افتد؟','خروس تخم نمی‌گذارد!'],
+['m','موسی از هر حیوان چند تا سوار کشتی کرد؟','هیچ‌کدام!','کشتی مال حضرت نوح بود'],
+['m','چوپانی ۱۷ گوسفند داشت. همه به‌جز ۹ تا فرار کردند. چند گوسفند ماند؟','۹ تا'],
+['m','پدر مریم پنج دختر دارد: نانا، ننه، نینی، نونو و… اسم پنجمی چیست؟','مریم!'],
+['m','یک اتوبوس برقی به سمت شمال می‌رود و باد از غرب می‌وزد. دودش به کدام طرف می‌رود؟','اتوبوس برقی دود ندارد!'],
+['m','دو مادر و دو دختر به ماهیگیری رفتند و سه ماهی گرفتند. به هر کدام یک ماهی رسید. چطور؟','سه نفر بودند!','مادربزرگ، مادر و دختر'],
+['m','اگر سه سیب داشته باشی و دو تا از آن‌ها را برداری، چند سیب داری؟','دو تا!','همان دو تایی که برداشتی'],
+['m','یک آجر یک کیلو وزن دارد به‌اضافه‌ی نصف یک آجر. یک آجر کامل چند کیلوست؟','دو کیلو'],
+['m','در یک اتاق تاریک فقط یک کبریت داری. یک شمع، یک بخاری نفتی و یک چراغ فانوس هم هست. اول کدام را روشن می‌کنی؟','کبریت را!'],
+['m','اگر یک دکتر به تو سه قرص بدهد و بگوید هر نیم ساعت یکی بخور، قرص‌ها چند دقیقه طول می‌کشند؟','یک ساعت','اولی همان اول، دومی بعد از ۳۰، سومی بعد از ۶۰ دقیقه'],
+['m','یک نفر هشت روز اصلاً نخوابید. چطور خسته نشد؟','چون شب‌ها می‌خوابید!'],
+['m','برادرهای علی همه یک خواهر دارند. علی چند خواهر دارد؟','یک خواهر (همان خواهر)'],
+['m','چه چیزی هر چه بیشتر باشد، کمتر می‌بینی؟','تاریکی']
+];
+const KN={c:'🧩 چیستان',w:'🔤 بازی با کلمه',m:'🧠 معمای فکری'};
+const sv=store.get('rdl',{k:['c','w','m'],t:30});
+const kbox=$('#kinds');Object.entries(KN).forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='chip'+(sv.k.includes(k)?' on':'');b.textContent=t;b.onclick=()=>{const i=sv.k.indexOf(k);if(i>=0){if(sv.k.length>1)sv.k.splice(i,1)}else sv.k.push(k);b.classList.toggle('on',sv.k.includes(k));store.set('rdl',sv)};kbox.appendChild(b)});
+const ST=stepper($('#sT'),0,120,sv.t,v=>{sv.t=v;store.set('rdl',sv)});
+$('#sT').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>ST.set(ST.v+(i===0?15:-15)));
+const ed=namesEditor($('#nameIn'),$('#addBtn'),$('#names'),'rdlNames');
+function nextIdx(){let used=store.get('rdlUsed',[]);const pool=R.map((_,i)=>i).filter(i=>sv.k.includes(R[i][0]));let left=pool.filter(i=>!used.includes(i));if(!left.length){used=used.filter(i=>!pool.includes(i));left=pool}const i=pick(left);used.push(i);store.set('rdlUsed',used);return i}
+let P=[],S={},n=0,cur=null,iv=null,left=0;
+function startGame(){P=ed.names.slice();S={};P.forEach(p=>S[p]=0);n=0;$('#boardBtn').style.display=P.length?'':'none';nextQ()}
+$('#startBtn').onclick=startGame;
+function stopT(){clearInterval(iv);iv=null}
+function nextQ(){stopT();n++;cur=R[nextIdx()];$('#kind').textContent=KN[cur[0]];$('#qText').textContent=cur[1];$('#cnt').textContent='سؤال '+fa(n);
+  const a=$('#ans');a.classList.remove('on');a.textContent=cur[2];if(cur[3]){const s=document.createElement('small');s.textContent=cur[3];a.appendChild(s)}
+  $('#bar1').style.display='';$('#bar2').style.display='none';$('#whoBox').style.display='none';$('#rv').classList.remove('done');
+  left=ST.v;$('#tm').textContent=left?fmt(left):'';if(left){iv=setInterval(tick,1000)}show('play')}
+function tick(){left--;$('#tm').textContent=fmt(left);if(left<=5&&left>0)beep(660,.08);if(left<=0){stopT();beep(220,.5);$('#tm').textContent='⏰ وقت تمام!'}}
+$('#showBtn').onclick=()=>{stopT();$('#tm').textContent='';$('#ans').classList.add('on');beep(880,.15);$('#bar1').style.display='none';$('#bar2').style.display='';if(P.length)$('#rv').classList.add('done');
+  const g=$('#pgrid');g.innerHTML='';$('#whoBox').style.display=P.length?'':'none';$('#noneBtn').textContent=P.length?'کسی نگفت · بعدی ←':'چیستان بعدی ←';
+  P.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=p+' · '+fa(S[p]);b.onclick=()=>{S[p]++;beep(1046,.15);nextQ()};g.appendChild(b)})};
+$('#noneBtn').onclick=nextQ;
+function openBoard(){const b=$('#board');b.innerHTML='';P.slice().sort((a,c)=>S[c]-S[a]).forEach(p=>{const d=document.createElement('div');d.className='li';d.innerHTML='<span></span><b>'+fa(S[p])+'</b>';d.firstChild.textContent=p;b.appendChild(d)});$('#boardM').classList.add('on')}
+gameMenu({restart:startGame,restartText:'امتیاز همه صفر می‌شود.',stop:stopT,pause:()=>{if(iv){stopT();iv='p'}},resume:()=>{if(iv==='p'){iv=setInterval(tick,1000)}}});
+settingsReset(['rdl','rdlUsed']);
+</script>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
