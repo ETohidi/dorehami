@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="دورهمی">
+<meta name="theme-color" content="#13111c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>کدام را ترجیح می‌دهی؟</title>
+<style>
+@font-face{font-family:"Vazirmatn";src:url("fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#13111c;--card:#1f1c2e;--card2:#2a2640;--line:#3a3555;--text:#f5f2ff;--muted:#a49ec4;--ok:#22c986;--bad:#ff5a6a;--warn:#ffb648}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Vazirmatn",Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 70%),var(--bg);background-attachment:fixed}
+.wrap{max-width:520px;margin:0 auto;min-height:calc(100vh - 40px);min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;gap:14px;animation:fade .25s ease}
+.screen.on{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:30px;margin:6px 0 0;font-weight:900;text-align:center}
+.sub{color:var(--muted);text-align:center;margin:0 0 6px;font-size:15px}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row+.row{margin-top:14px}
+.lbl{font-size:16px;font-weight:600}
+.lbl small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.stepper{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:14px;padding:4px}
+.stepper button{width:40px;height:40px;border:0;border-radius:11px;background:var(--line);color:var(--text);font-size:22px;font-family:inherit;cursor:pointer}
+.stepper button:active{transform:scale(.92)}
+.stepper span{min-width:34px;text-align:center;font-size:19px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card2);color:var(--text);padding:9px 14px;border-radius:999px;font-family:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:17px;font-family:inherit;font-size:19px;font-weight:800;color:#fff;background:var(--card2);cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px -8px var(--accent)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--muted);font-weight:600;font-size:16px;padding:13px}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.4}
+.grow{flex:1}
+.center{text-align:center}
+.big{font-size:clamp(30px,8.5vw,42px);font-weight:900;line-height:1.3;text-align:center;margin:0}
+.muted{color:var(--muted)}
+.pill{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--muted)}
+.toggle{position:relative;width:52px;height:30px;flex:none;border-radius:999px;background:var(--line);border:0;cursor:pointer;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:right .2s}
+.toggle.on{background:var(--accent)}.toggle.on::after{right:25px}
+input[type=text]{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;color:var(--text);font-family:inherit;font-size:17px;padding:12px 14px;outline:none;-webkit-user-select:text;user-select:text}
+input[type=text]:focus{border-color:var(--accent)}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.name{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px;font-size:15px}
+.name button{border:0;background:var(--line);color:var(--text);width:24px;height:24px;border-radius:50%;font-size:14px;cursor:pointer;line-height:1}
+.reveal{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:28px;padding:20px 16px;min-height:min(46vh,380px)}
+.cover{background:var(--card);border:2px dashed var(--line)}
+.shown{background:linear-gradient(160deg,var(--accent),var(--accent2))}
+.emoji{font-size:58px;line-height:1}
+.timer{direction:ltr;unicode-bidi:isolate;font-size:84px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.list{display:flex;flex-direction:column;gap:8px}
+.li{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border-radius:14px;padding:11px 14px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
+.modal.on{display:flex}
+.modal .card{width:100%;max-width:520px;max-height:85vh;overflow:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+.icon{border:0;background:var(--card2);color:var(--text);width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer;font-family:inherit}
+p{line-height:1.9}
+
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{overflow-x:clip;overscroll-behavior-y:none}
+.big,h1,.prompt,.w{overflow-wrap:anywhere}
+h1{font-size:clamp(23px,7vw,30px)}
+.emoji{font-size:clamp(42px,13vw,58px)}
+.btn{font-size:clamp(16px,4.7vw,19px);padding:clamp(12px,3.6vw,17px)}
+.btn.small{font-size:14px;padding:10px;font-weight:600}
+.card{padding:clamp(12px,3.6vw,16px)}
+.timer{font-size:clamp(54px,19vw,84px)}
+.lbl{font-size:clamp(14px,4.2vw,16px)}
+.modal .card{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sheetBtns{display:flex;flex-direction:column;gap:10px}
+.gmb{font-size:20px;flex:none}
+.topbar{gap:8px;min-height:40px}
+.rctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;font-size:12.5px}
+.rbtns{display:flex;gap:6px}
+.mini-btn{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:5px 11px;font-family:inherit;font-size:13px;cursor:pointer}
+.name{padding:0;gap:0;overflow:hidden}
+.name .nt{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;font-family:inherit;font-size:15px;padding:7px 12px 7px 6px;cursor:pointer;width:auto;height:auto;border-radius:0}
+.name .ck{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);font-size:12px}
+.name.on{border-color:var(--accent)}.name.on .ck{background:var(--accent);border-color:var(--accent);color:#fff}
+.name.off{opacity:.5}.name.off .nm{text-decoration:line-through}
+.name .ne{border:0;border-right:1px solid var(--line);background:transparent;color:var(--muted);width:auto;height:auto;border-radius:0;padding:7px 10px;font-size:14px;cursor:pointer}
+@media (max-height:700px){.screen{gap:10px}.reveal{padding:16px 14px;gap:8px}.emoji{font-size:44px}h1{font-size:23px;margin-top:0}.sub{font-size:14px}.btn{padding:12px}}
+@media (max-height:600px){.emoji{font-size:36px}.big{font-size:clamp(26px,8vw,34px)}.timer{font-size:52px}.reveal{min-height:0!important}}
+@media (max-width:340px){.stepper button{width:34px;height:34px}.chip{padding:7px 11px;font-size:14px}}
+
+.actbar{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding-top:12px;background:linear-gradient(to top,var(--bg) 78%,rgba(19,17,28,0))}
+@media (max-height:640px){.reveal p{font-size:13.5px;line-height:1.7}.card{padding:10px 12px}.li{padding:8px 12px}.screen{gap:8px}.topbar{min-height:36px}.icon{width:36px;height:36px}}
+@media (max-height:600px){.pad{min-height:104px!important;height:24vh!important}.pad3{min-height:84px!important}.tcard{padding:10px!important;gap:6px!important}.forb div{padding:4px!important;font-size:17px!important}.prompt{font-size:22px}}
+
+.home{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
+:root{--accent:#0ea5e9;--accent2:#f43f5e;--glow:rgba(14,165,233,.28)}
+.opts{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.opt{flex:1;border:0;border-radius:24px;color:#fff;font-family:inherit;font-size:clamp(19px,5.6vw,25px);font-weight:800;line-height:1.6;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:110px;position:relative;overflow:hidden}
+.opt.a{background:linear-gradient(160deg,#0ea5e9,#6366f1)}
+.opt.b{background:linear-gradient(160deg,#f43f5e,#f97316)}
+.opt:active{transform:scale(.98)}
+.opt .v{font-size:15px;font-weight:700;background:#0003;border-radius:999px;padding:3px 12px}
+.opt .bar{position:absolute;inset:auto 0 0 0;height:0;background:#ffffff26;transition:height .3s}
+.or{align-self:center;font-weight:900;color:var(--muted);margin:-4px 0}
+.who{text-align:center;color:var(--muted);font-size:15px;min-height:22px}
+.who b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="screen on" id="setup">
+  <div class="topbar"><a class="icon home" href="./" aria-label="خانه">🏠</a><span></span></div>
+  <div class="emoji center" style="margin-top:8px">⚖️</div>
+  <h1>کدام را ترجیح می‌دهی؟</h1>
+  <p class="sub">دو گزینه، یک انتخاب! هر کس دستش را بالا ببرد و از انتخابش دفاع کند.</p>
+  <div class="card">
+    <h2>بازیکنان (اختیاری)</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">اگر اسم‌ها فعال باشند، هر نوبت یک نفر باید دلیل انتخابش را بگوید.</p>
+    <div class="row" style="gap:8px"><input type="text" id="nameIn" placeholder="اسم بازیکن…" enterkeyhint="done"><button class="icon" id="addBtn" style="width:52px;height:48px;background:var(--accent)">＋</button></div>
+    <div class="names" id="names"></div>
+  </div>
+  <div class="card">
+    <div class="row"><div class="lbl">شمارش رأی‌ها<small>با هر ضربه روی گزینه، یک رأی اضافه می‌شود</small></div><button class="toggle" id="votes" aria-label="شمارش رأی"></button></div>
+  </div>
+  <button class="btn primary" id="startBtn">شروع</button>
+</section>
+
+<section class="screen" id="play">
+  <div class="topbar"><span class="pill" id="cnt"></span></div>
+  <div class="who" id="who"></div>
+  <div class="opts">
+    <button class="opt a" id="oa"><div class="bar"></div><span class="t"></span><span class="v"></span></button>
+    <div class="or">یا</div>
+    <button class="opt b" id="ob"><div class="bar"></div><span class="t"></span><span class="v"></span></button>
+  </div>
+  <div class="actbar"><button class="btn primary" id="nextBtn">سؤال بعدی ←</button></div>
+</section>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let _ac;
+function beep(f=880,d=.15,v=.25){try{_ac=_ac||new(window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();const o=_ac.createOscillator(),g=_ac.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(_ac.destination);const t=_ac.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+function stepper(el,min,max,val,on){el.innerHTML='<button type="button">+</button><span></span><button type="button">−</button>';const sp=el.querySelector('span');const st={v:val,min,max,set(x){st.v=Math.max(st.min,Math.min(st.max,x));sp.textContent=fa(st.v);on&&on(st.v)}};const [p,m]=el.querySelectorAll('button');p.onclick=()=>st.set(st.v+1);m.onclick=()=>st.set(st.v-1);st.set(val);return st}
+function fmt(s){s=Math.max(0,s);return fa(Math.floor(s/60))+':'+fa(String(s%60).padStart(2,'0'))}
+function namesEditor(input,addBtn,box,key){
+ let R=store.get('roster',null);
+ if(!Array.isArray(R)){const old=store.get('players',null)||store.get(key,[]);R=(old||[]).map(n=>({n,on:true}))}
+ const ctr=document.createElement('div');ctr.className='rctl';box.parentNode.insertBefore(ctr,box);
+ function save(){store.set('roster',R);render()}
+ function render(){
+  box.innerHTML='';
+  R.forEach((p,i)=>{const d=document.createElement('div');d.className='name'+(p.on?' on':' off');
+   d.innerHTML='<button type="button" class="nt" aria-pressed="'+p.on+'"><span class="ck">'+(p.on?'✓':'')+'</span><span class="nm"></span></button><button type="button" class="ne" aria-label="ویرایش">✎</button>';
+   d.querySelector('.nm').textContent=p.n;
+   d.querySelector('.nt').onclick=()=>{p.on=!p.on;save()};
+   d.querySelector('.ne').onclick=()=>editName(i);
+   box.appendChild(d)});
+  const a=R.filter(p=>p.on).length;
+  ctr.innerHTML=R.length?'<span class="muted">'+fa(a)+' از '+fa(R.length)+' نفر فعال · برای فعال/غیرفعال کردن روی اسم بزنید</span><span class="rbtns"><button type="button" class="mini-btn" data-a="1">همه</button><button type="button" class="mini-btn" data-a="0">هیچ‌کدام</button></span>':'';
+  ctr.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{R.forEach(p=>p.on=b.dataset.a==='1');save()});
+  ed.onchange&&ed.onchange(ed.names)}
+ function add(){const v=input.value.trim();if(!v)return;v.split(/[،,\n]/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const f=R.find(p=>p.n===s);if(f)f.on=true;else R.push({n:s,on:true})});input.value='';save();input.focus()}
+ function editName(i){const p=R[i];sheet({title:'ویرایش اسم',input:p.n,buttons:[
+   {label:'ذخیره',cls:'primary',fn:v=>{v=(v||'').trim();if(v&&!R.some((q,k)=>k!==i&&q.n===v))p.n=v;save()}},
+   {label:'حذف این اسم',cls:'bad',confirm:'«'+p.n+'» از فهرست حذف شود؟',fn:()=>{R.splice(i,1);save()}},
+   {label:'انصراف',cls:'ghost'}]})}
+ addBtn.onclick=add;input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+ const ed={get names(){return R.filter(p=>p.on).map(p=>p.n)},get all(){return R},render,onchange:null};setTimeout(render);return ed}
+function sheet(o){let m=document.getElementById('sheetM');if(!m){m=document.createElement('div');m.className='modal';m.id='sheetM';m.innerHTML='<div class="card"></div>';document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)close()})}
+ const c=m.firstChild;c.innerHTML='';const close=()=>{m.classList.remove('on');o.onclose&&o.onclose()};
+ const h=document.createElement('h2');h.textContent=o.title;c.appendChild(h);
+ if(o.text){const p=document.createElement('p');p.className='muted';p.style.margin='0 0 12px';p.textContent=o.text;c.appendChild(p)}
+ let inp=null;if(o.input!=null){inp=document.createElement('input');inp.type='text';inp.value=o.input;inp.style.marginBottom='12px';c.appendChild(inp)}
+ const col=document.createElement('div');col.className='sheetBtns';c.appendChild(col);
+ o.buttons.forEach(b=>{const x=document.createElement('button');x.type='button';x.className='btn '+(b.cls||'');x.textContent=b.label;
+  x.onclick=()=>{if(b.confirm){sheet({title:b.confirm,text:b.confirmText||'',buttons:[{label:b.yes||'بله',cls:'bad',fn:()=>{b.fn&&b.fn(inp&&inp.value)}},{label:'نه، برگرد',cls:'ghost',stay:true,fn:()=>sheet(o)}],onclose:o.onclose});return}
+   if(b.stay){b.fn&&b.fn();return}close();b.fn&&b.fn(inp&&inp.value)};col.appendChild(x)});
+ m.classList.add('on')}
+let _gm=null;
+function gameMenu(opts){_gm=opts;
+ document.querySelectorAll('section.screen').forEach(sc=>{if(sc.id==='setup'||sc.dataset.nomenu!=null)return;
+  let tb=sc.querySelector(':scope > .topbar');if(!tb){tb=document.createElement('div');tb.className='topbar';tb.innerHTML='<span></span>';sc.prepend(tb)}
+  tb.querySelectorAll('.icon').forEach(b=>{if(b.textContent.trim()==='✕')b.remove()});
+  const b=document.createElement('button');b.type='button';b.className='icon gmb';b.setAttribute('aria-label','منو');b.textContent='☰';b.onclick=openGameMenu;tb.appendChild(b)})}
+function openGameMenu(){const o=_gm||{};o.pause&&o.pause();
+ const btns=[{label:'▶️ ادامه‌ی بازی',cls:'primary'}];
+ if(o.restart)btns.push({label:'🔄 شروع دوباره',confirm:'بازی از اول شروع شود؟',confirmText:o.restartText||'امتیازها و وضعیت فعلی پاک می‌شود.',yes:'بله، از اول',fn:()=>{o.stop&&o.stop();o.restart()}});
+ btns.push({label:'⚙️ برگشت به تنظیمات بازی',confirm:'از این دور خارج شوید؟',confirmText:'وضعیت فعلی بازی پاک می‌شود.',yes:'بله، خروج',fn:()=>{o.stop&&o.stop();(o.setup||(()=>show('setup')))()}});
+ btns.push({label:'🏠 صفحه‌ی اصلی بازی‌ها',cls:'ghost',confirm:'به صفحه‌ی اصلی بروید؟',confirmText:'بازی فعلی بسته می‌شود.',yes:'بله، برو',fn:()=>{o.stop&&o.stop();location.href='./'}});
+ sheet({title:'منوی بازی',buttons:btns,onclose:()=>{o.resume&&o.resume()}})}
+function settingsReset(keys,after){const s=document.getElementById('setup');if(!s)return;const b=document.createElement('button');b.type='button';b.className='btn ghost small';b.textContent='↺ برگرداندن تنظیمات به حالت پیش‌فرض';
+ b.onclick=()=>sheet({title:'تنظیمات پیش‌فرض',text:'تنظیمات این بازی به حالت اول برمی‌گردد. فهرست اسم‌ها پاک نمی‌شود.',buttons:[{label:'بازنشانی',cls:'bad',fn:()=>{keys.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}},{label:'انصراف',cls:'ghost'}]});s.appendChild(b)}
+
+const Q=[
+['بتوانی پرواز کنی','بتوانی نامرئی شوی'],
+['همیشه ۱۰ دقیقه زودتر برسی','همیشه ۲۰ دقیقه دیرتر برسی'],
+['یک سال بدون اینترنت','یک سال بدون شیرینی و شکلات'],
+['در صد سال پیش زندگی کنی','در صد سال آینده زندگی کنی'],
+['همیشه تابستان باشد','همیشه زمستان باشد'],
+['همه‌ی زبان‌های دنیا را بلد باشی','همه‌ی سازهای دنیا را بزنی'],
+['خانه‌ای کنار دریا داشته باشی','کلبه‌ای وسط جنگل داشته باشی'],
+['با حیوان‌ها حرف بزنی','فکر آدم‌ها را بخوانی'],
+['تا آخر عمر فقط قورمه‌سبزی بخوری','تا آخر عمر فقط پیتزا بخوری'],
+['دیگر هیچ‌وقت عکس نگیری','دیگر هیچ‌وقت موسیقی گوش ندهی'],
+['خیلی باهوش باشی','خیلی خوش‌شانس باشی'],
+['یک ماه بدون گوشی','یک ماه بدون دیدن دوستانت'],
+['خیلی مشهور باشی','خیلی پولدار ولی ناشناس باشی'],
+['ده سال جوان‌تر شوی','ده میلیارد تومان داشته باشی'],
+['مجبور باشی همیشه راستش را بگویی','هیچ‌کس حرفت را باور نکند'],
+['به ماه سفر کنی','به اعماق اقیانوس سفر کنی'],
+['فقط با پیام متنی حرف بزنی','فقط با تماس تلفنی حرف بزنی'],
+['یک اژدهای کوچک خانگی داشته باشی','یک ربات خدمتکار داشته باشی'],
+['هیچ‌چیز را فراموش نکنی','هر چیزی را خواستی فراموش کنی'],
+['در یک شهر بزرگ و شلوغ زندگی کنی','در یک روستای کوچک و آرام'],
+['هر روز ساعت ۵ صبح بیدار شوی','هر شب ساعت ۳ بخوابی'],
+['همیشه کمی سردت باشد','همیشه کمی گرمت باشد'],
+['بتوانی زمان را نگه داری','بتوانی زمان را به عقب برگردانی'],
+['سرآشپز یک رستوران معروف باشی','خواننده‌ی یک گروه معروف باشی'],
+['تا آخر عمر چای ننوشی','تا آخر عمر نان نخوری'],
+['موهایت همیشه سیخ باشد','همیشه جوراب لنگه‌به‌لنگه بپوشی'],
+['هر چه فکر می‌کنی بلند گفته شود','هر کاری می‌کنی زنده پخش شود'],
+['هر جا می‌روی موسیقی متن پخش شود','هر جا می‌روی صدای خنده‌ی تماشاگران بیاید'],
+['همیشه گرسنه باشی','همیشه خواب‌آلود باشی'],
+['هر چیزی را بتوانی تعمیر کنی','هر غذایی را بتوانی بپزی'],
+['با قطار دور ایران را بگردی','با کشتی دور دنیا را بگردی'],
+['در هر مهمانی مجبور باشی آواز بخوانی','در هر مهمانی مجبور باشی برقصی'],
+['هیچ‌وقت عصبانی نشوی','هیچ‌وقت غمگین نشوی'],
+['پرواز کنی ولی فقط یک متر بالای زمین','نامرئی شوی ولی فقط وقتی چشمت بسته است'],
+['یک هفته هر روز با آب یخ دوش بگیری','یک هفته اصلاً دوش نگیری'],
+['در دنیای جادوگرها زندگی کنی','در دنیای ابرقهرمان‌ها زندگی کنی'],
+['همیشه ببازی ولی خوش بگذرد','همیشه ببری ولی کسی با تو بازی نکند'],
+['کتابی بنویسی که پرفروش شود','فیلمی بسازی که جایزه ببرد'],
+['همه‌ی رقص‌های دنیا را بلد باشی','در همه‌ی ورزش‌ها قهرمان باشی'],
+['میزبان یک مهمانی پنجاه‌نفره باشی','پنج شب پشت سر هم مهمان باشی'],
+['شارژ گوشی‌ات همیشه ۱۰٪ باشد','اینترنتت همیشه کند باشد'],
+['یک روز رئیس کارت باشی','یک روز بچه‌ی پنج‌ساله باشی'],
+['همیشه بدانی کسی دروغ می‌گوید','هیچ‌وقت کسی نفهمد تو دروغ می‌گویی'],
+['بهترین آشپز فامیل باشی','بهترین قصه‌گوی فامیل باشی'],
+['بدون یخچال زندگی کنی','بدون ماشین لباسشویی زندگی کنی'],
+['یک سفر رایگان به هر جای دنیا','یک خانه‌ی رایگان در شهر خودت'],
+['هم‌اتاقی یک شیر مهربان باشی','هم‌اتاقی یک میمون شیطان باشی'],
+['همیشه آخرین حرف را تو بزنی','همیشه حق با تو باشد ولی کسی قبول نکند'],
+['یک قدرت کوچک داشته باشی که همیشه کار کند','یک قدرت بزرگ که روزی فقط یک بار کار کند'],
+['تمام عمر یک غذا بخوری ولی خوشمزه‌ترین','هر روز غذای جدید بخوری ولی معمولی'],
+['هر بار عطسه می‌کنی یک گل از جیبت دربیاید','هر بار می‌خندی صدای بوق ماشین بدهی'],
+['بتوانی هر حیوانی شوی، روزی یک ساعت','بتوانی هر جایی بروی، روزی یک بار'],
+['یک ماه بدون شبکه‌های اجتماعی','یک ماه بدون فیلم و سریال'],
+['در برف و سرما اسکی کنی','در آفتاب و ساحل شنا کنی'],
+['هر روز یک کتاب بخوانی','هر روز یک فیلم ببینی'],
+['کسی باشی که همه به او زنگ می‌زنند','کسی باشی که همیشه همه را می‌خنداند']
+];
+const saved=store.get('wyr',{v:true});
+const vt=$('#votes');let votes=saved.v;vt.classList.toggle('on',votes);vt.onclick=()=>{votes=!votes;vt.classList.toggle('on',votes);store.set('wyr',{v:votes})};
+const ed=namesEditor($('#nameIn'),$('#addBtn'),$('#names'),'wyrNames');
+function nextIdx(){let used=store.get('wyrUsed',[]);let left=Q.map((_,i)=>i).filter(i=>!used.includes(i));if(!left.length){used=[];left=Q.map((_,i)=>i)}const i=pick(left);used.push(i);store.set('wyrUsed',used);return i}
+let players=[],turn=0,count=0,V=[0,0],flip=false;
+$('#startBtn').onclick=()=>{players=shuffle(ed.names);turn=0;count=0;nextQ()};
+function nextQ(){const q=Q[nextIdx()];flip=Math.random()<.5;const [a,b]=flip?[q[1],q[0]]:q;V=[0,0];count++;
+  $('#oa .t').textContent=a;$('#ob .t').textContent=b;paint();
+  $('#cnt').textContent='سؤال '+fa(count);
+  if(players.length){$('#who').innerHTML='دلیلش را بگوید: <b></b>';$('#who b').textContent=players[turn%players.length];turn++}else $('#who').textContent='هر کس دستش را برای انتخابش بالا ببرد ✋';
+  show('play')}
+function paint(){const t=V[0]+V[1];[['#oa',0],['#ob',1]].forEach(([s,i])=>{const el=$(s);el.querySelector('.v').textContent=votes?(V[i]?fa(V[i])+' رأی'+(t?' · '+fa(Math.round(V[i]*100/t))+'٪':''):'بزنید تا رأی بدهید'):'';el.querySelector('.v').style.display=votes?'':'none';el.querySelector('.bar').style.height=votes&&t?(V[i]*100/t)+'%':'0'})}
+$('#oa').onclick=()=>{if(!votes)return;V[0]++;beep(660,.08);paint()};
+$('#ob').onclick=()=>{if(!votes)return;V[1]++;beep(880,.08);paint()};
+$('#nextBtn').onclick=nextQ;
+gameMenu({restart:()=>{players=shuffle(ed.names);turn=0;count=0;nextQ()},restartText:'شمارش سؤال‌ها از اول شروع می‌شود.'});
+settingsReset(['wyr','wyrUsed']);
+</script>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
