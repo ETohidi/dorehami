@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="دورهمی">
+<meta name="theme-color" content="#13111c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>کالیفرنیا</title>
+<style>
+@font-face{font-family:"Vazirmatn";src:url("fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#13111c;--card:#1f1c2e;--card2:#2a2640;--line:#3a3555;--text:#f5f2ff;--muted:#a49ec4;--ok:#22c986;--bad:#ff5a6a;--warn:#ffb648}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Vazirmatn",Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 70%),var(--bg);background-attachment:fixed}
+.wrap{max-width:520px;margin:0 auto;min-height:calc(100vh - 40px);min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;gap:14px;animation:fade .25s ease}
+.screen.on{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:30px;margin:6px 0 0;font-weight:900;text-align:center}
+.sub{color:var(--muted);text-align:center;margin:0 0 6px;font-size:15px}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row+.row{margin-top:14px}
+.lbl{font-size:16px;font-weight:600}
+.lbl small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.stepper{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:14px;padding:4px}
+.stepper button{width:40px;height:40px;border:0;border-radius:11px;background:var(--line);color:var(--text);font-size:22px;font-family:inherit;cursor:pointer}
+.stepper button:active{transform:scale(.92)}
+.stepper span{min-width:34px;text-align:center;font-size:19px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card2);color:var(--text);padding:9px 14px;border-radius:999px;font-family:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:17px;font-family:inherit;font-size:19px;font-weight:800;color:#fff;background:var(--card2);cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px -8px var(--accent)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--muted);font-weight:600;font-size:16px;padding:13px}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.4}
+.grow{flex:1}
+.center{text-align:center}
+.big{font-size:clamp(30px,8.5vw,42px);font-weight:900;line-height:1.3;text-align:center;margin:0}
+.muted{color:var(--muted)}
+.pill{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--muted)}
+.toggle{position:relative;width:52px;height:30px;flex:none;border-radius:999px;background:var(--line);border:0;cursor:pointer;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:right .2s}
+.toggle.on{background:var(--accent)}.toggle.on::after{right:25px}
+input[type=text]{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;color:var(--text);font-family:inherit;font-size:17px;padding:12px 14px;outline:none;-webkit-user-select:text;user-select:text}
+input[type=text]:focus{border-color:var(--accent)}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.name{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px;font-size:15px}
+.name button{border:0;background:var(--line);color:var(--text);width:24px;height:24px;border-radius:50%;font-size:14px;cursor:pointer;line-height:1}
+.reveal{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:28px;padding:20px 16px;min-height:min(46vh,380px)}
+.cover{background:var(--card);border:2px dashed var(--line)}
+.shown{background:linear-gradient(160deg,var(--accent),var(--accent2))}
+.emoji{font-size:58px;line-height:1}
+.timer{direction:ltr;unicode-bidi:isolate;font-size:84px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.list{display:flex;flex-direction:column;gap:8px}
+.li{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border-radius:14px;padding:11px 14px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
+.modal.on{display:flex}
+.modal .card{width:100%;max-width:520px;max-height:85vh;overflow:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+.icon{border:0;background:var(--card2);color:var(--text);width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer;font-family:inherit}
+p{line-height:1.9}
+
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{overflow-x:clip;overscroll-behavior-y:none}
+.big,h1,.prompt,.w{overflow-wrap:anywhere}
+h1{font-size:clamp(23px,7vw,30px)}
+.emoji{font-size:clamp(42px,13vw,58px)}
+.btn{font-size:clamp(16px,4.7vw,19px);padding:clamp(12px,3.6vw,17px)}
+.btn.small{font-size:14px;padding:10px;font-weight:600}
+.card{padding:clamp(12px,3.6vw,16px)}
+.timer{font-size:clamp(54px,19vw,84px)}
+.lbl{font-size:clamp(14px,4.2vw,16px)}
+.modal .card{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sheetBtns{display:flex;flex-direction:column;gap:10px}
+.gmb{font-size:20px;flex:none}
+.topbar{gap:8px;min-height:40px}
+.rctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;font-size:12.5px}
+.rbtns{display:flex;gap:6px}
+.mini-btn{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:5px 11px;font-family:inherit;font-size:13px;cursor:pointer}
+.name{padding:0;gap:0;overflow:hidden}
+.name .nt{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;font-family:inherit;font-size:15px;padding:7px 12px 7px 6px;cursor:pointer;width:auto;height:auto;border-radius:0}
+.name .ck{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);font-size:12px}
+.name.on{border-color:var(--accent)}.name.on .ck{background:var(--accent);border-color:var(--accent);color:#fff}
+.name.off{opacity:.5}.name.off .nm{text-decoration:line-through}
+.name .ne{border:0;border-right:1px solid var(--line);background:transparent;color:var(--muted);width:auto;height:auto;border-radius:0;padding:7px 10px;font-size:14px;cursor:pointer}
+@media (max-height:700px){.screen{gap:10px}.reveal{padding:16px 14px;gap:8px}.emoji{font-size:44px}h1{font-size:23px;margin-top:0}.sub{font-size:14px}.btn{padding:12px}}
+@media (max-height:600px){.emoji{font-size:36px}.big{font-size:clamp(26px,8vw,34px)}.timer{font-size:52px}.reveal{min-height:0!important}}
+@media (max-width:340px){.stepper button{width:34px;height:34px}.chip{padding:7px 11px;font-size:14px}}
+
+.actbar{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding-top:12px;background:linear-gradient(to top,var(--bg) 78%,rgba(19,17,28,0))}
+@media (max-height:640px){.reveal p{font-size:13.5px;line-height:1.7}.card{padding:10px 12px}.li{padding:8px 12px}.screen{gap:8px}.topbar{min-height:36px}.icon{width:36px;height:36px}}
+@media (max-height:600px){.pad{min-height:104px!important;height:24vh!important}.pad3{min-height:84px!important}.tcard{padding:10px!important;gap:6px!important}.forb div{padding:4px!important;font-size:17px!important}.prompt{font-size:22px}}
+
+.home{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
+:root{--accent:#0d9488;--accent2:#1d4ed8;--glow:rgba(13,148,136,.28)}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card2);border-radius:14px;padding:6px 10px;border:1.5px solid transparent}
+.prow.bad{border-color:var(--bad)}
+.prow .nm{font-size:16px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .nm small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.prow .stepper button{width:36px;height:36px}
+.ord{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:6px 10px}
+.ord b{width:24px;text-align:center;color:var(--muted)}
+.ord span{flex:1}
+.ord button{border:0;background:var(--line);color:var(--text);width:32px;height:32px;border-radius:9px;font-size:15px;cursor:pointer}
+.ord button:disabled{opacity:.3}
+.sumbar{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:700}
+.warn{color:var(--bad);font-size:14px;font-weight:700;text-align:center;min-height:20px}
+.sheetT{width:100%;border-collapse:collapse;font-size:13px}
+.sheetT th,.sheetT td{border:1px solid var(--line);padding:5px 4px;text-align:center}
+.sheetT th{background:var(--card2);font-weight:700}
+.sheetT td.ok{color:var(--ok);font-weight:800}
+.sheetT td.no{color:var(--muted)}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="screen on" id="setup">
+  <div class="topbar"><a class="icon home" href="./" aria-label="خانه">🏠</a><span></span></div>
+  <div class="emoji center" style="margin-top:8px">🃏</div>
+  <h1>کالیفرنیا</h1>
+  <p class="sub">دفترچه‌ی امتیاز بازی ورق کالیفرنیا</p>
+  <div class="card" id="resumeCard" style="display:none">
+    <div class="row"><div class="lbl">یک بازی نیمه‌تمام داری<small id="resumeInfo"></small></div><button class="chip on" id="resumeBtn">ادامه</button></div>
+  </div>
+  <div class="card">
+    <h2>بازیکنان</h2>
+    <div class="row" style="gap:8px"><input type="text" id="nameIn" placeholder="اسم بازیکن…" enterkeyhint="done"><button class="icon" id="addBtn" style="width:52px;height:48px;background:var(--accent)">＋</button></div>
+    <div class="names" id="names"></div>
+  </div>
+  <div class="card">
+    <h2>ترتیب نشستن</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">نفر اول، دور اول را شروع می‌کند. هر دور، شروع‌کننده یک نفر جلو می‌رود.</p>
+    <div class="list" id="order"></div>
+  </div>
+  <div class="card">
+    <div class="row"><div class="lbl">کارت هر نفر در دور اول<small id="roundsInfo"></small></div><div class="stepper" id="sCards"></div></div>
+  </div>
+  <p class="warn" id="setupErr"></p>
+  <button class="btn primary" id="startBtn">شروع بازی</button>
+  <button class="btn ghost" onclick="$('#rules').classList.add('on')">قوانین و امتیازدهی</button>
+</section>
+
+<section class="screen" id="bid">
+  <div class="topbar"><span class="pill" id="bidTag"></span><button class="icon" onclick="openSheet()">📋</button></div>
+  <h1 style="font-size:22px">پیش‌بینی: چند دست می‌بری؟</h1>
+  <p class="sub" id="bidSub"></p>
+  <div class="list" id="bidList"></div>
+  <div class="sumbar"><span>مجموع پیش‌بینی‌ها</span><span id="bidSum"></span></div>
+  <p class="warn" id="bidWarn"></p>
+  <div class="grow"></div>
+  <div class="actbar"><button class="btn primary" id="bidOk">ثبت پیش‌بینی‌ها و شروع دور</button></div>
+</section>
+
+<section class="screen" id="won">
+  <div class="topbar"><span class="pill" id="wonTag"></span><button class="icon" onclick="openSheet()">📋</button></div>
+  <h1 style="font-size:22px">هر کس چند دست برد؟</h1>
+  <p class="sub">بعد از تمام شدن دور وارد کنید</p>
+  <div class="list" id="wonList"></div>
+  <div class="sumbar"><span>مجموع دست‌ها</span><span id="wonSum"></span></div>
+  <p class="warn" id="wonWarn"></p>
+  <div class="grow"></div>
+  <div class="actbar"><button class="btn primary" id="wonOk">ثبت نتیجه</button><button class="btn ghost" id="backBid">↩️ برگشت به پیش‌بینی‌ها</button></div>
+</section>
+
+<section class="screen" id="sum">
+  <div class="topbar"><span class="pill" id="sumTag"></span><button class="icon" onclick="openSheet()">📋</button></div>
+  <h1 style="font-size:22px">نتیجه‌ی این دور</h1>
+  <div class="list" id="sumList"></div>
+  <div class="grow"></div>
+  <div class="actbar"><button class="btn primary" id="nextRound"></button><button class="btn ghost" id="fixRound">✏️ اصلاح نتیجه‌ی این دور</button></div>
+</section>
+
+<section class="screen" id="final">
+  <div class="emoji center" style="margin-top:20px">🏆</div>
+  <h1 id="winner"></h1>
+  <div class="card"><div class="list" id="finalBoard"></div></div>
+  <button class="btn" onclick="openSheet()">📋 جدول کامل امتیازها</button>
+  <div class="grow"></div>
+  <button class="btn primary" onclick="clearSaved();show('setup');initSetup()">بازی جدید</button>
+</section>
+
+</div>
+
+<div class="modal" id="sheetTbl" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="card"><h2>📋 جدول امتیازها</h2><div class="tblwrap" id="tbl"></div><div style="height:12px"></div><button class="btn primary" onclick="$('#sheetTbl').classList.remove('on')">بستن</button></div>
+</div>
+<div class="modal" id="rules" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="card">
+    <h2>قوانین کالیفرنیا</h2>
+    <p>۱. در دور اول به هر نفر تعداد مشخصی کارت داده می‌شود؛ هر دور یک کارت کمتر تا برسد به یک کارت.</p>
+    <p>۲. قبل از بازی، از شروع‌کننده‌ی همان دور به ترتیب، هر نفر پیش‌بینی می‌کند چند دست می‌برد. نفر آخر نمی‌تواند عددی بگوید که مجموع پیش‌بینی‌ها دقیقاً برابر تعداد کارت‌های آن دور شود.</p>
+    <p>۳. بعد از دور، تعداد دست‌های برده‌شده وارد می‌شود. اگر دقیقاً برابر پیش‌بینی باشد: <b>۱۰ + عدد پیش‌بینی</b> امتیاز؛ وگرنه صفر.</p>
+    <p>۴. دور بعد، پیش‌بینی از نفر بعدی شروع می‌شود (کسی که دور قبل اول بود، این بار آخر است). در پایان، بیشترین امتیاز برنده است.</p>
+    <button class="btn primary" onclick="$('#rules').classList.remove('on')">فهمیدم</button>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let _ac;
+function beep(f=880,d=.15,v=.25){try{_ac=_ac||new(window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();const o=_ac.createOscillator(),g=_ac.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(_ac.destination);const t=_ac.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+function stepper(el,min,max,val,on){el.innerHTML='<button type="button">+</button><span></span><button type="button">−</button>';const sp=el.querySelector('span');const st={v:val,min,max,set(x){st.v=Math.max(st.min,Math.min(st.max,x));sp.textContent=fa(st.v);on&&on(st.v)}};const [p,m]=el.querySelectorAll('button');p.onclick=()=>st.set(st.v+1);m.onclick=()=>st.set(st.v-1);st.set(val);return st}
+function fmt(s){s=Math.max(0,s);return fa(Math.floor(s/60))+':'+fa(String(s%60).padStart(2,'0'))}
+function namesEditor(input,addBtn,box,key){
+ let R=store.get('roster',null);
+ if(!Array.isArray(R)){const old=store.get('players',null)||store.get(key,[]);R=(old||[]).map(n=>({n,on:true}))}
+ const ctr=document.createElement('div');ctr.className='rctl';box.parentNode.insertBefore(ctr,box);
+ function save(){store.set('roster',R);render()}
+ function render(){
+  box.innerHTML='';
+  R.forEach((p,i)=>{const d=document.createElement('div');d.className='name'+(p.on?' on':' off');
+   d.innerHTML='<button type="button" class="nt" aria-pressed="'+p.on+'"><span class="ck">'+(p.on?'✓':'')+'</span><span class="nm"></span></button><button type="button" class="ne" aria-label="ویرایش">✎</button>';
+   d.querySelector('.nm').textContent=p.n;
+   d.querySelector('.nt').onclick=()=>{p.on=!p.on;save()};
+   d.querySelector('.ne').onclick=()=>editName(i);
+   box.appendChild(d)});
+  const a=R.filter(p=>p.on).length;
+  ctr.innerHTML=R.length?'<span class="muted">'+fa(a)+' از '+fa(R.length)+' نفر فعال · برای فعال/غیرفعال کردن روی اسم بزنید</span><span class="rbtns"><button type="button" class="mini-btn" data-a="1">همه</button><button type="button" class="mini-btn" data-a="0">هیچ‌کدام</button></span>':'';
+  ctr.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{R.forEach(p=>p.on=b.dataset.a==='1');save()});
+  ed.onchange&&ed.onchange(ed.names)}
+ function add(){const v=input.value.trim();if(!v)return;v.split(/[،,\n]/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const f=R.find(p=>p.n===s);if(f)f.on=true;else R.push({n:s,on:true})});input.value='';save();input.focus()}
+ function editName(i){const p=R[i];sheet({title:'ویرایش اسم',input:p.n,buttons:[
+   {label:'ذخیره',cls:'primary',fn:v=>{v=(v||'').trim();if(v&&!R.some((q,k)=>k!==i&&q.n===v))p.n=v;save()}},
+   {label:'حذف این اسم',cls:'bad',confirm:'«'+p.n+'» از فهرست حذف شود؟',fn:()=>{R.splice(i,1);save()}},
+   {label:'انصراف',cls:'ghost'}]})}
+ addBtn.onclick=add;input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+ const ed={get names(){return R.filter(p=>p.on).map(p=>p.n)},get all(){return R},render,onchange:null};setTimeout(render);return ed}
+function sheet(o){let m=document.getElementById('sheetM');if(!m){m=document.createElement('div');m.className='modal';m.id='sheetM';m.innerHTML='<div class="card"></div>';document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)close()})}
+ const c=m.firstChild;c.innerHTML='';const close=()=>{m.classList.remove('on');o.onclose&&o.onclose()};
+ const h=document.createElement('h2');h.textContent=o.title;c.appendChild(h);
+ if(o.text){const p=document.createElement('p');p.className='muted';p.style.margin='0 0 12px';p.textContent=o.text;c.appendChild(p)}
+ let inp=null;if(o.input!=null){inp=document.createElement('input');inp.type='text';inp.value=o.input;inp.style.marginBottom='12px';c.appendChild(inp)}
+ const col=document.createElement('div');col.className='sheetBtns';c.appendChild(col);
+ o.buttons.forEach(b=>{const x=document.createElement('button');x.type='button';x.className='btn '+(b.cls||'');x.textContent=b.label;
+  x.onclick=()=>{if(b.confirm){sheet({title:b.confirm,text:b.confirmText||'',buttons:[{label:b.yes||'بله',cls:'bad',fn:()=>{b.fn&&b.fn(inp&&inp.value)}},{label:'نه، برگرد',cls:'ghost',stay:true,fn:()=>sheet(o)}],onclose:o.onclose});return}
+   if(b.stay){b.fn&&b.fn();return}close();b.fn&&b.fn(inp&&inp.value)};col.appendChild(x)});
+ m.classList.add('on')}
+let _gm=null;
+function gameMenu(opts){_gm=opts;
+ document.querySelectorAll('section.screen').forEach(sc=>{if(sc.id==='setup'||sc.dataset.nomenu!=null)return;
+  let tb=sc.querySelector(':scope > .topbar');if(!tb){tb=document.createElement('div');tb.className='topbar';tb.innerHTML='<span></span>';sc.prepend(tb)}
+  tb.querySelectorAll('.icon').forEach(b=>{if(b.textContent.trim()==='✕')b.remove()});
+  const b=document.createElement('button');b.type='button';b.className='icon gmb';b.setAttribute('aria-label','منو');b.textContent='☰';b.onclick=openGameMenu;tb.appendChild(b)})}
+function openGameMenu(){const o=_gm||{};o.pause&&o.pause();
+ const btns=[{label:'▶️ ادامه‌ی بازی',cls:'primary'}];
+ if(o.restart)btns.push({label:'🔄 شروع دوباره',confirm:'بازی از اول شروع شود؟',confirmText:o.restartText||'امتیازها و وضعیت فعلی پاک می‌شود.',yes:'بله، از اول',fn:()=>{o.stop&&o.stop();o.restart()}});
+ btns.push({label:'⚙️ برگشت به تنظیمات بازی',confirm:'از این دور خارج شوید؟',confirmText:'وضعیت فعلی بازی پاک می‌شود.',yes:'بله، خروج',fn:()=>{o.stop&&o.stop();(o.setup||(()=>show('setup')))()}});
+ btns.push({label:'🏠 صفحه‌ی اصلی بازی‌ها',cls:'ghost',confirm:'به صفحه‌ی اصلی بروید؟',confirmText:'بازی فعلی بسته می‌شود.',yes:'بله، برو',fn:()=>{o.stop&&o.stop();location.href='./'}});
+ sheet({title:'منوی بازی',buttons:btns,onclose:()=>{o.resume&&o.resume()}})}
+function settingsReset(keys,after){const s=document.getElementById('setup');if(!s)return;const b=document.createElement('button');b.type='button';b.className='btn ghost small';b.textContent='↺ برگرداندن تنظیمات به حالت پیش‌فرض';
+ b.onclick=()=>sheet({title:'تنظیمات پیش‌فرض',text:'تنظیمات این بازی به حالت اول برمی‌گردد. فهرست اسم‌ها پاک نمی‌شود.',buttons:[{label:'بازنشانی',cls:'bad',fn:()=>{keys.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}},{label:'انصراف',cls:'ghost'}]});s.appendChild(b)}
+
+const saved=store.get('cal',{cards:7});
+const ed=namesEditor($('#nameIn'),$('#addBtn'),$('#names'),'calNames');
+let order=store.get('calOrder',[]);
+let C2=null;C2=stepper($('#sCards'),1,13,saved.cards,v=>{$('#roundsInfo').textContent=fa(v)+' دور ('+fa(v)+' کارت تا ۱ کارت)';if(C2)validate()});
+function syncOrder(){const act=ed.names;order=order.filter(n=>act.includes(n));act.forEach(n=>{if(!order.includes(n))order.push(n)});store.set('calOrder',order)}
+function renderOrder(){syncOrder();const box=$('#order');box.innerHTML='';
+  if(!order.length){box.innerHTML='<p class="muted" style="margin:0;font-size:14px">اول بازیکن‌ها را اضافه کنید.</p>'}
+  order.forEach((n,i)=>{const d=document.createElement('div');d.className='ord';d.innerHTML='<b>'+fa(i+1)+'</b><span></span><button type="button" aria-label="بالا">▲</button><button type="button" aria-label="پایین">▼</button>';d.querySelector('span').textContent=n;
+    const [u,w]=d.querySelectorAll('button');u.disabled=i===0;w.disabled=i===order.length-1;
+    u.onclick=()=>{[order[i-1],order[i]]=[order[i],order[i-1]];store.set('calOrder',order);renderOrder()};
+    w.onclick=()=>{[order[i+1],order[i]]=[order[i],order[i+1]];store.set('calOrder',order);renderOrder()};box.appendChild(d)});
+  validate()}
+function validate(){const n=order.length;let e='';C2.max=Math.max(1,Math.min(13,Math.floor(52/Math.max(n,1))));if(C2.v>C2.max)C2.set(C2.max);
+  if(n<2)e='حداقل ۲ بازیکن فعال لازم است.';$('#setupErr').textContent=e;$('#startBtn').disabled=!!e}
+ed.onchange=()=>renderOrder();
+
+let S=null;
+function save(){store.set('calGame',S)}
+function clearSaved(){try{localStorage.removeItem('calGame')}catch(e){}}
+function initSetup(){const g=store.get('calGame',null);if(g&&!g.done){$('#resumeCard').style.display='';$('#resumeInfo').textContent=g.players.join('، ')+' · دور '+fa(g.r+1)+' از '+fa(g.N)}else $('#resumeCard').style.display='none'}
+$('#resumeBtn').onclick=()=>{S=store.get('calGame',null);if(!S)return;goPhase()};
+initSetup();
+$('#startBtn').onclick=()=>{syncOrder();if(order.length<2)return;store.set('cal',{cards:C2.v});
+  S={players:order.slice(),N:C2.v,r:0,score:order.map(()=>0),rounds:[],phase:'bid',bids:null,won:null,done:false};newRound()};
+const n=()=>S.players.length;
+const cardsOf=r=>S.N-r;
+const startOf=r=>r%n();
+const seq=r=>[...Array(n()).keys()].map(k=>(startOf(r)+k)%n());
+function newRound(){S.phase='bid';S.bids=S.players.map(()=>0);S.won=null;save();renderBid()}
+function goPhase(){if(S.done)return showFinal();if(S.phase==='bid')renderBid();else if(S.phase==='won')renderWon();else renderSum()}
+function rowStep(list,i,label,sub,val,max,onv){const d=document.createElement('div');d.className='prow';d.innerHTML='<div class="nm"><span></span><small></small></div><div class="stepper"></div>';d.querySelector('span').textContent=label;d.querySelector('small').textContent=sub;
+  let ready=false;stepper(d.querySelector('.stepper'),0,max,val,v=>{if(ready)onv(v,d)});ready=true;list.appendChild(d);return d}
+function renderBid(){const r=S.r,c=cardsOf(r),q=seq(r);
+  $('#bidTag').textContent='دور '+fa(r+1)+' از '+fa(S.N)+' · '+fa(c)+' کارت';$('#bidSub').textContent='به ترتیب از '+S.players[q[0]]+' شروع کنید';
+  const L=$('#bidList');L.innerHTML='';const rows=[];
+  q.forEach((pi,k)=>{rows.push(rowStep(L,pi,(k===0?'① ':k===q.length-1?'🔚 ':'')+S.players[pi],k===q.length-1?'نفر آخر':'امتیاز: '+fa(S.score[pi]),S.bids[pi],c,v=>{S.bids[pi]=v;save();check()}))});
+  function check(){const last=q[q.length-1];const others=q.slice(0,-1).reduce((a,i)=>a+S.bids[i],0);const forb=c-others;const sum=others+S.bids[last];
+    $('#bidSum').textContent=fa(sum)+' از '+fa(c);
+    const bad=forb>=0&&forb<=c&&S.bids[last]===forb;rows[rows.length-1].classList.toggle('bad',bad);
+    rows[rows.length-1].querySelector('small').textContent=forb>=0&&forb<=c?'نفر آخر · نمی‌تواند '+fa(forb)+' بگوید':'نفر آخر · هر عددی مجاز است';
+    $('#bidWarn').textContent=bad?S.players[last]+' نمی‌تواند '+fa(forb)+' بگوید (مجموع نباید '+fa(c)+' شود).':'';$('#bidOk').disabled=bad}
+  check();show('bid')}
+$('#bidOk').onclick=()=>{S.phase='won';S.won=S.players.map(()=>0);save();renderWon()};
+function renderWon(){const r=S.r,c=cardsOf(r),q=seq(r);$('#wonTag').textContent='دور '+fa(r+1)+' · '+fa(c)+' کارت';
+  const L=$('#wonList');L.innerHTML='';q.forEach(pi=>rowStep(L,pi,S.players[pi],'پیش‌بینی: '+fa(S.bids[pi]),S.won[pi],c,v=>{S.won[pi]=v;save();check()}));
+  function check(){const sum=S.won.reduce((a,b)=>a+b,0);$('#wonSum').textContent=fa(sum)+' از '+fa(c);const ok=sum===c;$('#wonWarn').textContent=ok?'':'مجموع دست‌ها باید '+fa(c)+' باشد.';$('#wonOk').disabled=!ok}
+  check();show('won')}
+$('#backBid').onclick=()=>{S.phase='bid';save();renderBid()};
+$('#wonOk').onclick=()=>{const pts=S.players.map((_,i)=>S.won[i]===S.bids[i]?10+S.bids[i]:0);
+  S.rounds[S.r]={cards:cardsOf(S.r),start:startOf(S.r),bids:S.bids.slice(),won:S.won.slice(),pts};
+  S.score=S.players.map((_,i)=>S.rounds.reduce((a,R)=>a+(R?R.pts[i]:0),0));S.phase='sum';save();beep(880,.15);renderSum()};
+function renderSum(){const R=S.rounds[S.r];$('#sumTag').textContent='دور '+fa(S.r+1)+' از '+fa(S.N);
+  const L=$('#sumList');L.innerHTML='';seq(S.r).forEach(i=>{const d=document.createElement('div');d.className='li';const ok=R.pts[i]>0;
+    d.innerHTML='<span></span><b style="color:'+(ok?'var(--ok)':'var(--muted)')+'">'+(ok?'✓ +'+fa(R.pts[i]):'✗ ۰')+' · جمع '+fa(S.score[i])+'</b>';d.firstChild.textContent=S.players[i]+' — گفت '+fa(R.bids[i])+'، برد '+fa(R.won[i]);L.appendChild(d)});
+  $('#nextRound').textContent=S.r+1>=S.N?'🏁 پایان بازی و اعلام برنده':'دور بعد ('+fa(cardsOf(S.r+1))+' کارت) ←';show('sum')}
+$('#fixRound').onclick=()=>{S.phase='won';save();renderWon()};
+$('#nextRound').onclick=()=>{if(S.r+1>=S.N){S.done=true;save();return showFinal()}S.r++;newRound()};
+function showFinal(){const idx=S.players.map((_,i)=>i).sort((a,b)=>S.score[b]-S.score[a]);const top=S.score[idx[0]];const w=idx.filter(i=>S.score[i]===top);
+  $('#winner').textContent=w.length>1?'مساوی: '+w.map(i=>S.players[i]).join(' و '):S.players[w[0]]+' برنده شد!';
+  $('#finalBoard').innerHTML='';idx.forEach((i,k)=>{const d=document.createElement('div');d.className='li';d.innerHTML='<span></span><b>'+fa(S.score[i])+'</b>';d.firstChild.textContent=(['🥇','🥈','🥉'][k]||'')+' '+S.players[i];$('#finalBoard').appendChild(d)});
+  beep(523,.2);setTimeout(()=>beep(784,.4),200);show('final')}
+function openSheet(){if(!S)return;let h='<table class="sheetT"><tr><th>دور</th>'+S.players.map(p=>'<th></th>').join('')+'</tr>';
+  S.rounds.forEach((R,r)=>{if(!R)return;h+='<tr><td>'+fa(r+1)+'<br><small>'+fa(R.cards)+'🂠</small></td>'+S.players.map((_,i)=>'<td class="'+(R.pts[i]?'ok':'no')+'">'+fa(R.bids[i])+'/'+fa(R.won[i])+'<br>'+fa(R.pts[i])+'</td>').join('')+'</tr>'});
+  h+='<tr><th>جمع</th>'+S.players.map((_,i)=>'<th>'+fa(S.score[i])+'</th>').join('')+'</tr></table><p class="muted" style="font-size:12px;margin:8px 0 0">هر خانه: پیش‌بینی/برده — امتیاز</p>';
+  const t=$('#tbl');t.innerHTML=h;const ths=t.querySelectorAll('tr:first-child th');S.players.forEach((p,i)=>ths[i+1].textContent=p);$('#sheetTbl').classList.add('on')}
+gameMenu({restart:()=>{if(!S)return;S={players:S.players,N:S.N,r:0,score:S.players.map(()=>0),rounds:[],phase:'bid',done:false};newRound()},restartText:'همه‌ی امتیازها پاک و بازی از دور اول شروع می‌شود.',setup:()=>{initSetup();show('setup')}});
+settingsReset(['cal','calOrder']);
+</script>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
