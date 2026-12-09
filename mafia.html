@@ -122,7 +122,7 @@ h1{font-size:clamp(23px,7vw,30px)}
 .dead{opacity:.45;text-decoration:line-through}
 .li .r{font-size:13px;color:var(--muted)}
 .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--muted)}
-.night body{}
+textarea{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;color:var(--text);font-family:inherit;font-size:16px;padding:10px 12px;outline:none;resize:vertical;-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -146,6 +146,11 @@ h1{font-size:clamp(23px,7vw,30px)}
     <div id="roleSteps" style="margin-top:12px"></div>
     <div class="row"><div class="lbl">😐 شهروند ساده</div><b id="citCount" style="font-size:19px;padding-left:14px"></b></div>
     <p class="note" id="roleErr" style="color:var(--bad);margin:8px 0 0"></p>
+  </div>
+  <div class="card">
+    <div class="row"><h2 style="margin:0">🎭 نقش‌های دلخواه</h2><button class="chip" id="addRoleBtn">＋ نقش جدید</button></div>
+    <p class="note" style="margin:6px 0 0">نقش‌های خودتان را بسازید؛ در «نقش‌ها» بالا و در چینش پیشنهادی هم ظاهر می‌شوند.</p>
+    <div class="list" id="customList" style="margin-top:10px"></div>
   </div>
   <div class="card">
     <div class="row" id="introRow"><div class="lbl">شب اول: فقط معارفه<small>در شب اول کسی حذف نمی‌شود</small></div><button class="toggle" id="introT"></button></div>
@@ -218,6 +223,18 @@ h1{font-size:clamp(23px,7vw,30px)}
     <button class="btn bad" onclick="$('#exitM').classList.remove('on');clearInterval(tid);show('setup')">بله، پایان</button>
     <div style="height:10px"></div>
     <button class="btn ghost" onclick="$('#exitM').classList.remove('on')">ادامه</button>
+  </div>
+</div>
+<div class="modal" id="roleEd">
+  <div class="card">
+    <h2>نقش دلخواه</h2>
+    <div class="row" style="gap:8px"><input type="text" id="reName" placeholder="اسم نقش (مثلاً: جان‌سخت)"><input type="text" id="reEmoji" placeholder="🎭" style="width:64px;flex:none;text-align:center"></div>
+    <h2 style="margin-top:12px">تیم</h2><div class="chips" id="reTeam"></div>
+    <h2 style="margin-top:12px">کار شبانه</h2><div class="chips" id="reAct"></div>
+    <div class="chips" id="reOnce" style="margin-top:8px"></div>
+    <h2 style="margin-top:12px">توضیح (اختیاری)</h2>
+    <textarea id="reDesc" rows="3" placeholder="توانایی یا قانون خاص این نقش…"></textarea>
+    <div class="sheetBtns" style="margin-top:12px"><button class="btn primary" id="reSave">ذخیره</button><button class="btn bad" id="reDel">حذف نقش</button><button class="btn ghost" id="reCancel">انصراف</button></div>
   </div>
 </div>
 <div class="modal" id="rules" onclick="if(event.target===this)this.classList.remove('on')">
@@ -316,7 +333,42 @@ const SCN={classic:{name:'کلاسیک',max:{godfather:1,mafia:5,doctor:1,detect
 const CARDS={reveal:{t:'افشای هویت',e:'🪪',d:'نقش بازیکن اخراج‌شده برای همه اعلام می‌شود.'},swap:{t:'تغییر چهره',e:'🎭',d:'بازیکن اخراج‌شده نقشش را با یکی از بازیکنان زنده عوض می‌کند و خودش با نقش او خارج می‌شود.'},silence:{t:'سکوت بره‌ها',e:'🤐',d:'بازیکن اخراج‌شده دو نفر را انتخاب می‌کند که روز بعد حق صحبت (حتی دفاع) ندارند. اگر تعداد بازیکنان به نصف رسیده باشد، فقط یک نفر.'},mind:{t:'ذهن زیبا',e:'🧠',d:'اگر بازیکن اخراج‌شده نوستراداموس را درست حدس بزند، به بازی برمی‌گردد و نوستراداموس به‌جای او خارج می‌شود.'},cuff:{t:'دستبند',e:'⛓️',d:'بازیکن اخراج‌شده یک نفر را انتخاب می‌کند که امشب توانایی‌اش را از دست می‌دهد.'}};
 
 let scn='classic';
-function rulesHtml(){const ks=Object.keys(SCN[scn].max).concat('citizen');$('#rulesRoles').innerHTML=ks.map(k=>{const r=ROLES[k];return '<p><b>'+r.e+' '+r.t+'</b> <span class="tag">'+TEAM[r.team]+'</span><br>'+desc(k)+'</p>'}).join('')+(scn==='gf'?'<h2 style="margin-top:14px">کارت‌های حرکت آخر</h2>'+Object.values(CARDS).map(c=>'<p><b>'+c.e+' '+c.t+'</b><br>'+c.d+'</p>').join(''):'')}
+
+/* ---------- نقش‌های دلخواه ---------- */
+const ACT={none:{t:'کار شبانه ندارد'},record:{t:'بیدار می‌شود و هدف نشان می‌دهد (اثرش را گرداننده اعمال می‌کند)',s:'هدفش را نشان دهد'},kill:{t:'حذف یک نفر در شب',s:'یک نفر را برای حذف نشان دهد'},save:{t:'نجات یک نفر در شب',s:'یک نفر را برای نجات نشان دهد'},inquire:{t:'استعلام: مافیا هست یا نه',s:'از یک نفر استعلام بگیرد'}};
+let CUSTOM=store.get('mafiaCustom',[])||[];
+function loadCustom(){Object.keys(ROLES).forEach(k=>{if(ROLES[k].custom)delete ROLES[k]});CUSTOM.forEach(c=>{ROLES['x_'+c.id]={t:c.t,e:c.e||'🎭',team:c.team,d:(c.d||'')+(c.act!=='none'?(c.d?' — ':'')+ACT[c.act].t+(c.once?' (یک بار در بازی)':' (هر شب)'):''),custom:true,act:c.act,once:c.once}})}
+loadCustom();
+const customMax=()=>{const o={};CUSTOM.forEach(c=>o['x_'+c.id]=3);return o};
+function renderCustom(){const L=$('#customList');L.innerHTML=CUSTOM.length?'':'<p class="note" style="margin:0">هنوز نقشی نساخته‌اید.</p>';
+  CUSTOM.forEach(c=>{const d=document.createElement('div');d.className='li';d.innerHTML='<span></span><span class="tag"></span>';d.firstChild.textContent=(c.e||'🎭')+' '+c.t;d.lastChild.textContent=TEAM[c.team]+' · '+(c.act==='none'?'بدون کار شبانه':ACT[c.act].t.split(' (')[0]);d.onclick=()=>editRole(c);L.appendChild(d)})}
+function saveCustom(){store.set('mafiaCustom',CUSTOM);loadCustom();buildSteppers();renderCustom();suggest()}
+function editRole(c){const isNew=!c;c=c||{id:Date.now().toString(36),t:'',e:'🎭',team:'c',act:'none',once:false,d:''};const tmp=Object.assign({},c);
+  const m=$('#roleEd');m.classList.add('on');$('#reName').value=tmp.t;$('#reEmoji').value=tmp.e;$('#reDesc').value=tmp.d;
+  const ch=(box,items,key)=>{box.innerHTML='';items.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='chip'+(tmp[key]===k?' on':'');b.textContent=l;b.onclick=()=>{tmp[key]=k;ch(box,items,key)};box.appendChild(b)})};
+  ch($('#reTeam'),[['c','🏙️ شهروند'],['m','🔫 مافیا'],['n','🌀 مستقل']],'team');
+  ch($('#reAct'),Object.entries(ACT).map(([k,v])=>[k,v.t.split(' (')[0]]),'act');
+  ch($('#reOnce'),[[false,'هر شب'],[true,'یک بار در بازی']],'once');
+  $('#reDel').style.display=isNew?'none':'';
+  $('#reSave').onclick=()=>{tmp.t=$('#reName').value.trim();if(!tmp.t){$('#reName').focus();return}tmp.e=$('#reEmoji').value.trim()||'🎭';tmp.d=$('#reDesc').value.trim();
+    if(isNew)CUSTOM.push(tmp);else Object.assign(c,tmp);m.classList.remove('on');saveCustom()};
+  $('#reDel').onclick=()=>{m.classList.remove('on');sheet({title:'نقش «'+c.t+'» حذف شود؟',buttons:[{label:'بله، حذف',cls:'bad',fn:()=>{CUSTOM=CUSTOM.filter(x=>x!==c);saveCustom()}},{label:'انصراف',cls:'ghost'}]})};
+  $('#reCancel').onclick=()=>m.classList.remove('on')}
+function customSaves(){const s=new Set();if(!N||!N.cx)return s;Object.entries(N.cx).forEach(([k,t])=>{if(t&&ROLES[k].act==='save')s.add(t)});return s}
+function customKills(dead,isSv,k,gf){if(!N.cx)return;Object.entries(N.cx).forEach(([key,t])=>{if(!t)return;const r=ROLES[key];
+  if(r.act==='kill'){if(gf&&t.role==='nostradamus')log('شب '+k+': '+r.t+' به نوستراداموس زد؛ اثری نداشت.');else if(isSv(t))log('شب '+k+': '+r.t+' به '+t.name+' زد، اما نجات پیدا کرد.');else{dead.add(t);log('شب '+k+': '+r.t+' '+t.name+' را حذف کرد.')}}
+  else if(r.act==='save')log('شب '+k+': '+r.t+' '+t.name+' را نجات داد.');
+  else if(r.act==='record')log('شب '+k+': '+r.t+' → '+t.name+' (اثر با گرداننده)');})}
+function pushCustomSteps(ph){N.cx=N.cx||{};G.cused=G.cused||{};
+  [...new Set(P.map(p=>p.role))].filter(k=>ROLES[k]&&ROLES[k].custom&&ROLES[k].act!=='none').forEach(key=>{const r=ROLES[key];
+    N.q.push(()=>{const me=P.find(p=>p.role===key&&p.alive);const title=r.e+' '+r.t;
+      if(!me||(r.once&&G.cused[key]))return step({phase:ph,title,script:r.t+' بیدار شود.',html:'<p class="note">'+(me?'این نقش توانایی‌اش را استفاده کرده.':'این نقش حذف شده است.')+' برای این‌که لو نرود، چند ثانیه صبر کنید و ادامه دهید.</p>',btns:[{label:'ادامه',fn:nextN}]});
+      step({phase:ph,title,script:r.t+' بیدار شود و '+ACT[r.act].s+'.',html:(r.act==='record'?'<p class="note">برنامه فقط ثبت می‌کند؛ اثرش را خودتان اعمال کنید (مثلاً از 👥).</p>':'')+(typeof isBlocked==='function'&&G.scn==='gf'&&N.mat&&N.mat.role===key?'<div class="res n" style="font-size:16px">⛔ امشب ماتادور توانایی این نقش را گرفته؛ انتخابش اثری ندارد.</div>':''),
+        pick:{dis:p=>p===me&&r.act!=='save',none:'امشب کاری نمی‌کند',on:p=>{N.cx[key]=(G.scn==='gf'&&((N.mat&&N.mat.role===key)||(G.cuffed&&G.cuffed.role===key)))?null:p}},
+        after:()=>{const t=N.cx[key];if(r.act!=='inquire'||!t)return'';const pos=team(t)==='m'&&t.role!=='godfather';return pos?'<div class="res m">👍 مثبت — مافیاست</div>':'<div class="res c">👎 منفی — مافیا نیست</div>'},
+        btns:[{label:'ثبت و «'+r.t+' بخوابد»',needPick:true,fn:()=>{if(N.cx[key]&&r.once)G.cused[key]=true;if(r.act==='inquire'&&N.cx[key])log('شب '+fa(N.k)+': '+r.t+' از '+N.cx[key].name+' استعلام گرفت.');nextN()}}]})})})}
+$('#addRoleBtn').onclick=()=>editRole(null);
+function rulesHtml(){const ks=Object.keys(SCN[scn].max).concat(Object.keys(customMax()),'citizen');$('#rulesRoles').innerHTML=ks.map(k=>{const r=ROLES[k];return '<p><b>'+r.e+' '+r.t+'</b> <span class="tag">'+TEAM[r.team]+'</span><br>'+desc(k)+'</p>'}).join('')+(scn==='gf'?'<h2 style="margin-top:14px">کارت‌های حرکت آخر</h2>'+Object.values(CARDS).map(c=>'<p><b>'+c.e+' '+c.t+'</b><br>'+c.d+'</p>').join(''):'')}
 
 const cfg=store.get('mafiaCfg',{intro:true,talk:45,scn:'classic',cards:true});
 let intro=cfg.intro,talk=cfg.talk,useCards=cfg.cards!==false;scn=cfg.scn||'classic';
@@ -326,10 +378,10 @@ const tb=$('#talk');[[30,'۳۰'],[45,'۴۵'],[60,'۶۰'],[90,'۹۰']].forEach(([
 
 let ed=null,RS={};
 const rsBox=$('#roleSteps');
-function buildSteppers(){rsBox.innerHTML='';RS={};const mx=SCN[scn].max;Object.keys(mx).forEach(k=>{const row=document.createElement('div');row.className='row';row.innerHTML='<div class="lbl">'+ROLES[k].e+' '+ROLES[k].t+'</div><div class="stepper"></div>';rsBox.appendChild(row);RS[k]=stepper(row.querySelector('.stepper'),0,mx[k],0,updRoles)});
+function buildSteppers(){const prev={};Object.keys(RS).forEach(k=>prev[k]=RS[k].v);rsBox.innerHTML='';RS={};const mx=Object.assign({},SCN[scn].max,customMax());Object.keys(mx).forEach(k=>{const row=document.createElement('div');row.className='row';row.innerHTML='<div class="lbl">'+ROLES[k].e+' '+ROLES[k].t+'</div><div class="stepper"></div>';rsBox.appendChild(row);RS[k]=stepper(row.querySelector('.stepper'),0,mx[k],ROLES[k].custom?(prev[k]!=null?prev[k]:1):0,updRoles)});
  $('#introRow').style.display=scn==='classic'?'':'none';$('#cardsRow').style.display=scn==='gf'?'':'none';rulesHtml()}
 const scBox=$('#scn');[['classic','🌙 کلاسیک'],['gf','🎩 پدرخوانده']].forEach(([k,l])=>{const b=document.createElement('button');b.className='chip'+(k===scn?' on':'');b.textContent=l;b.onclick=()=>{scn=k;[...scBox.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');buildSteppers();applyRoles()};scBox.appendChild(b)});
-buildSteppers();
+buildSteppers();renderCustom();
 ed=namesEditor($('#nameIn'),$('#addBtn'),$('#names'),'mafiaNames');
 let lastN=-1;
 ed.onchange=n=>{$('#pc').textContent='('+fa(n.length)+' نفر فعال)';if(n.length!==lastN){lastN=n.length;applyRoles()}else updRoles()};
@@ -337,6 +389,10 @@ function applyRoles(){const sv=(store.get('mafiaRoles',{})||{})[scn];if(sv&&sv.n
 function suggest(){const n=ed.names.length;const mt=Math.max(1,Math.round(n/3.5));
  if(scn==='classic'){const gf=mt>=2?1:0;RS.godfather.set(gf);RS.mafia.set(mt-gf);RS.doctor.set(n>=5?1:0);RS.detective.set(n>=6?1:0);RS.sniper.set(n>=9?1:0)}
  else{RS.godfather.set(1);RS.matador.set(mt>=2?1:0);RS.saul.set(mt>=3?1:0);RS.mafia.set(Math.max(0,Math.min(3,mt-3)));RS.watson.set(1);RS.leon.set(1);RS.kane.set(n>=8?1:0);RS.constantine.set(n>=10?1:0);RS.nostradamus.set(n>=11?1:0)}
+ // نقش‌های دلخواه: تعداد فعلی حفظ می‌شود؛ نقش‌های مافیایی از سهم مافیا کم می‌کنند
+ const cm=CUSTOM.filter(c=>c.team==='m').reduce((a,c)=>a+(RS['x_'+c.id]?RS['x_'+c.id].v:0),0);
+ let over=Math.max(0,Object.keys(RS).filter(k=>ROLES[k].team==='m'&&!ROLES[k].custom).reduce((a,k)=>a+RS[k].v,0)+cm-Math.max(mt,cm+1));
+ for(const k of ['mafia','saul','matador']){if(!over)break;if(RS[k]){const d=Math.min(over,RS[k].v);RS[k].set(RS[k].v-d);over-=d}}
  updRoles()}
 $('#autoBtn').onclick=suggest;
 function counts(){const c={};Object.keys(RS).forEach(k=>c[k]=RS[k]?RS[k].v:0);c.citizen=ed?ed.names.length-Object.values(c).reduce((a,b)=>a+b,0):0;return c}
@@ -418,21 +474,24 @@ function startNight(){
       if(!s||G.bullets<=0)return step({phase:ph,title:'🎯 تک‌تیرانداز',script:'تک‌تیرانداز بیدار شود.',html:'<p class="note">'+(s?'تک‌تیرانداز تیری ندارد.':'تک‌تیرانداز حذف شده است.')+' چند ثانیه صبر کنید و بعد بگویید «تک‌تیرانداز بخوابد».</p>',btns:[{label:'ادامه',fn:nextN}]});
       step({phase:ph,title:'🎯 تک‌تیرانداز',script:'تک‌تیرانداز بیدار شود. اگر می‌خواهد شلیک کند، هدفش را نشان دهد.',html:'<p class="note">تیرهای باقی‌مانده: '+fa(G.bullets)+'</p>',pick:{dis:p=>p===s,none:'شلیک نمی‌کند',on:p=>N.st=p},btns:[{label:'ثبت و «تک‌تیرانداز بخوابد»',fn:nextN,needPick:true}]})});
   }
+  if(!isIntro)pushCustomSteps(ph);
   N.q.push(()=>resolveNight(isIntro));
   N.q[0]();
 }
 function nextN(){beep(520,.06,.1);N.i++;N.q[N.i]()}
 function resolveNight(isIntro){
   const dead=new Set();const k=fa(N.k);
+  const cs=customSaves(),isSv=p=>p===N.ds||cs.has(p);
   if(!isIntro){
     if(N.ds&&N.ds.role==='doctor')G.docSelf=true;
-    if(N.mt){if(N.mt===N.ds)log('شب '+k+': مافیا به '+N.mt.name+' شلیک کرد، اما دکتر نجاتش داد.');else{dead.add(N.mt);log('شب '+k+': مافیا '+N.mt.name+' را حذف کرد.')}}
+    if(N.mt){if(isSv(N.mt))log('شب '+k+': مافیا به '+N.mt.name+' شلیک کرد، اما دکتر نجاتش داد.');else{dead.add(N.mt);log('شب '+k+': مافیا '+N.mt.name+' را حذف کرد.')}}
     else log('شب '+k+': مافیا شلیک نکرد.');
     if(N.ds)log('شب '+k+': دکتر '+N.ds.name+' را نجات داد.');
     if(N.st){G.bullets--;const s=aliveRole('sniper');
-      if(team(N.st)==='m'){if(N.st===N.ds)log('شب '+k+': تک‌تیرانداز به '+N.st.name+' (مافیا) زد، اما دکتر نجاتش داد.');else{dead.add(N.st);log('شب '+k+': تک‌تیرانداز '+N.st.name+' (مافیا) را زد.')}}
-      else{if(s===N.ds)log('شب '+k+': تک‌تیرانداز به شهروند زد، اما دکتر نجاتش داد.');else{dead.add(s);log('شب '+k+': تک‌تیرانداز به شهروند ('+N.st.name+') زد و خودش حذف شد.')}}}
+      if(team(N.st)==='m'){if(isSv(N.st))log('شب '+k+': تک‌تیرانداز به '+N.st.name+' (مافیا) زد، اما دکتر نجاتش داد.');else{dead.add(N.st);log('شب '+k+': تک‌تیرانداز '+N.st.name+' (مافیا) را زد.')}}
+      else{if(isSv(s))log('شب '+k+': تک‌تیرانداز به شهروند زد، اما دکتر نجاتش داد.');else{dead.add(s);log('شب '+k+': تک‌تیرانداز به شهروند ('+N.st.name+') زد و خودش حذف شد.')}}}
   }
+  if(!isIntro)customKills(dead,isSv,k,false);
   dead.forEach(p=>p.alive=false);
   const names=[...dead].map(p=>p.name);
   const msg=isIntro?'شب معارفه بود؛ کسی حذف نشد.':names.length?'دیشب '+names.join(' و ')+' از بازی حذف '+(names.length>1?'شدند':'شد')+'.':'دیشب کسی از بازی حذف نشد.';
@@ -505,12 +564,13 @@ function startNightGF(){
     step({phase:ph,title:'🗞️ همشهری کین',script:'همشهری کین بیدار شود. اگر می‌خواهد کسی را نشان کند، نشان دهد.',html:blockedNote('kane'),pick:{dis:p=>p===k,none:'امشب استفاده نمی‌کند',on:p=>N.ks=p},btns:[{label:'ثبت و «کین بخوابد»',needPick:true,fn:nextN}]})});
   if(has('constantine'))N.q.push(()=>{const c=aliveRole('constantine');const el=P.filter(p=>!p.alive&&!p.revealed&&!p.slaughtered);if(!c||G.constUsed)return deadStep(ph,'🔮 کنستانتین','کنستانتین بیدار شود.');
     step({phase:ph,title:'🔮 کنستانتین',script:'کنستانتین بیدار شود. اگر می‌خواهد کسی را برگرداند، نشان دهد.',html:blockedNote('constantine')+(el.length?'':'<p class="note">فعلاً کسی برای برگرداندن نیست.</p>'),pick:{list:()=>el,none:'کسی را برنمی‌گرداند',on:p=>N.cs=p},btns:[{label:'ثبت و «کنستانتین بخوابد»',needPick:true,fn:nextN}]})});
+  pushCustomSteps(ph);
   N.q.push(resolveGF);
   N.q[0]();
 }
 function resolveGF(){
   const dead=new Set(),k=fa(N.k),morn=[],secret=[];
-  const save=isBlocked('watson')?null:N.ws;
+  const save=isBlocked('watson')?null:N.ws;const cs=customSaves(),isSv=p=>p===save||cs.has(p);
   if(N.ws&&!isBlocked('watson')&&N.ws.role==='watson')G.docSelf=true;
   if(G.kaneDue===N.k){const kn=aliveRole('kane');if(kn){dead.add(kn);log('شب '+k+': همشهری کین با تیر غیب از بازی خارج شد.')}G.kaneDue=null}
   const gfCuffed=G.cuffed&&G.cuffed.alive&&G.cuffed.role==='godfather';
@@ -518,7 +578,7 @@ function resolveGF(){
   if(N.mode&&t&&!gfCuffed){
     if(N.mode==='shot'){
       if(t.role==='nostradamus')log('شب '+k+': مافیا به نوستراداموس شلیک کرد؛ تیر اثری نداشت.');
-      else if(t===save)log('شب '+k+': مافیا به '+t.name+' شلیک کرد، اما دکتر واتسون نجاتش داد.');
+      else if(isSv(t))log('شب '+k+': مافیا به '+t.name+' شلیک کرد، اما دکتر واتسون نجاتش داد.');
       else if(t.role==='leon'&&G.leonVest){G.leonVest=false;log('شب '+k+': تیر مافیا به جلیقه‌ی لئون ('+t.name+') خورد.')}
       else{dead.add(t);log('شب '+k+': مافیا '+t.name+' را حذف کرد.')}
     }else if(N.mode==='sixth'){
@@ -533,12 +593,13 @@ function resolveGF(){
   const l=aliveRole('leon');
   if(N.ls&&l&&!isBlocked('leon')){G.bullets--;const s=N.ls;
     if(s.role==='nostradamus')log('شب '+k+': لئون به نوستراداموس شلیک کرد؛ اثری نداشت.');
-    else if(sideOf(s)==='m'){if(s===save)log('شب '+k+': لئون به '+s.name+' زد، اما واتسون نجاتش داد.');else if(s.role==='godfather'&&G.gfVest){G.gfVest=false;log('شب '+k+': تیر لئون به جلیقه‌ی پدرخوانده خورد.')}else{dead.add(s);log('شب '+k+': لئون '+s.name+' (مافیا) را زد.')}}
-    else{if(l===save)log('شب '+k+': لئون به شهروند زد، اما واتسون نجاتش داد.');else{dead.add(l);log('شب '+k+': لئون به شهروند ('+s.name+') شلیک کرد و خودش حذف شد.')}}}
+    else if(sideOf(s)==='m'){if(isSv(s))log('شب '+k+': لئون به '+s.name+' زد، اما واتسون نجاتش داد.');else if(s.role==='godfather'&&G.gfVest){G.gfVest=false;log('شب '+k+': تیر لئون به جلیقه‌ی پدرخوانده خورد.')}else{dead.add(s);log('شب '+k+': لئون '+s.name+' (مافیا) را زد.')}}
+    else{if(isSv(l))log('شب '+k+': لئون به شهروند زد، اما واتسون نجاتش داد.');else{dead.add(l);log('شب '+k+': لئون به شهروند ('+s.name+') شلیک کرد و خودش حذف شد.')}}}
   const kn=aliveRole('kane');let kaneMsg='';
   if(N.ks&&kn&&!isBlocked('kane')&&!G.kaneUsed){G.kaneUsed=true;
     if(team(N.ks)==='m'){N.ks.revealed=true;G.kaneDue=N.k+1;kaneMsg='همشهری کین درست حدس زد: '+N.ks.name+' مافیاست!';log('شب '+k+': همشهری کین '+N.ks.name+' را نشان کرد؛ مافیا بود و افشا شد.')}
     else log('شب '+k+': همشهری کین '+N.ks.name+' را نشان کرد؛ مافیا نبود و توانایی هدر رفت.')}
+  customKills(dead,isSv,k,true);
   const cn=aliveRole('constantine');let revived=null;
   if(N.cs&&cn&&!isBlocked('constantine')&&!G.constUsed){G.constUsed=true;revived=N.cs}
   dead.forEach(p=>p.alive=false);
