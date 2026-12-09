@@ -118,6 +118,11 @@ h1{font-size:clamp(23px,7vw,30px)}
 .teamIn{display:flex;gap:8px;margin-top:8px}
 .li.y span:last-child{color:var(--ok)}.li.n span:last-child{color:var(--bad)}
 .li{cursor:pointer}
+.lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvls button{border:1.5px solid var(--line);background:var(--card2);color:var(--text);border-radius:14px;padding:10px 4px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.lvls button small{font-weight:400;color:var(--muted);font-size:12px}
+.lvls button.on{background:var(--accent);border-color:var(--accent)}.lvls button.on small{color:#fff}
+.reveal.win{background:linear-gradient(160deg,#16a34a,#0e7490)}.reveal.lose{background:linear-gradient(160deg,#7f1d1d,#1f1c2e)}
 @media (max-height:600px){.word{padding:10px!important;gap:4px!important}.word .w{font-size:clamp(28px,9vw,40px)!important}}
 @media (orientation:landscape) and (max-height:500px){.wrap{max-width:none}#play .pad{height:30vh;min-height:80px}#play .word{padding:8px}.word .w{font-size:clamp(26px,6.5vw,54px);line-height:1.25}#play .mini{font-size:26px}#play .topbar .pill{font-size:12px;padding:3px 10px}}
 </style>
@@ -135,6 +140,18 @@ h1{font-size:clamp(23px,7vw,30px)}
     <div class="chips" id="cats"></div>
   </div>
   <div class="card">
+    <h2>نوع بازی</h2>
+    <div class="chips" id="gtype"></div>
+    <p class="muted" id="gtypeNote" style="margin:8px 0 0;font-size:13.5px"></p>
+  </div>
+  <div class="card" id="cardB">
+    <h2>زمان هر کلمه</h2>
+    <div class="chips" id="timesB"></div>
+    <h2 style="margin-top:14px">تعداد نوبت هر تیم</h2>
+    <div class="chips" id="roundsB"></div>
+    <p class="muted" style="margin:8px 0 0;font-size:13px">امتیاز پایه: آسان ۱۰ · متوسط ۲۰ · سخت ۳۰ — به‌علاوه‌ی جایزه‌ی سرعت (تا دو برابر). شانس طلایی امتیاز را دو برابر می‌کند.</p>
+  </div>
+  <div class="card" id="cardA">
     <h2>زمان هر دور</h2>
     <div class="chips" id="times"></div>
     <p class="muted" style="margin:6px 0 0;font-size:14px">در هر دور، تا وقت تمام نشده هر چند کلمه که بتوانید؛ هر کلمه‌ی درست یک امتیاز.</p>
@@ -147,6 +164,43 @@ h1{font-size:clamp(23px,7vw,30px)}
   </div>
   <button class="btn primary" id="startBtn">شروع بازی</button>
   <button class="btn ghost" onclick="$('#rules').classList.add('on')">قوانین بازی</button>
+</section>
+
+<section class="screen" id="turnB">
+  <div class="topbar"><span class="pill" id="roundNoB"></span><span></span></div>
+  <div class="center"><div class="muted">نوبت</div><div class="big" id="turnTeamB"></div></div>
+  <div class="card">
+    <h2>سطح کلمه</h2><div class="lvls" id="lvlB"></div>
+    <h2 style="margin-top:12px">دسته</h2><div class="chips" id="catB"></div>
+    <div class="row" style="margin-top:12px"><div class="lbl">✨ شانس طلایی<small id="goldNote">امتیاز دو برابر — فقط یک بار برای هر تیم</small></div><button class="toggle" id="goldB"></button></div>
+  </div>
+  <div class="card"><h2>جدول امتیازها</h2><div class="list" id="boardB"></div></div>
+  <div class="grow"></div>
+  <div class="actbar"><button class="btn primary" id="pickB">کلمه را به بازیگر نشان بده</button><button class="btn ghost" id="finishB">پایان بازی و اعلام برنده</button></div>
+</section>
+
+<section class="screen" id="peekB">
+  <div class="reveal cover"><div class="emoji">🙈</div><div class="big" style="font-size:28px">فقط بازیگر ببیند!</div><p class="muted" style="margin:0">گوشی را به کسی بدهید که بازی می‌کند.</p></div>
+  <button class="btn primary" id="revealB">دیدن کلمه</button>
+</section>
+
+<section class="screen" id="wordB">
+  <div class="reveal shown"><div class="pill" style="background:#0003;color:#fff;border:0" id="wLvl"></div><div class="big" id="wB"></div><div style="color:#ffffffcc" id="wCat"></div></div>
+  <button class="btn" id="swapB">🔄 یک کلمه‌ی دیگر (همین سطح)</button>
+  <button class="btn primary" id="goB">شروع زمان ⏱</button>
+</section>
+
+<section class="screen" id="playB">
+  <div class="topbar"><span class="pill" id="ptsB"></span><span></span></div>
+  <div class="timer" id="clockB"></div>
+  <div class="card center"><div class="muted" style="font-size:13px">کلمه (برای بازیگر)</div><div style="font-size:clamp(20px,6vw,26px);font-weight:900" id="wB2"></div></div>
+  <div class="grow"></div>
+  <div class="pad"><button class="y" id="yesB">حدس زدند ✓</button><button class="n" id="noB">نشد ✗</button></div>
+</section>
+
+<section class="screen" id="resB">
+  <div class="reveal" id="resBox"></div>
+  <div class="actbar"><button class="btn primary" id="nextB">نوبت بعدی</button></div>
 </section>
 
 <section class="screen" id="turn">
@@ -196,6 +250,8 @@ h1{font-size:clamp(23px,7vw,30px)}
     <p>۲. اگر درست حدس زد، «درست» را بزنید؛ اگر سخت بود، «رد» کنید و برید سراغ کلمه‌ی بعد.</p>
     <p>۳. در حالت «پانتومیم» حرف زدن ممنوع است! در حالت «توضیح» نباید خود کلمه یا بخشی از آن را بگویید.</p>
     <p>۴. هر کلمه‌ی درست یک امتیاز دارد. بعد از چند دور، تیمی که امتیاز بیشتری دارد برنده است.</p>
+    <h2>حالت مرحله‌ای</h2>
+    <p>هر نوبت فقط یک کلمه. تیم سطح (آسان ۱۰، متوسط ۲۰، سخت ۳۰ امتیاز) و دسته را انتخاب می‌کند؛ کلمه فقط به بازیگر نشان داده می‌شود. اگر در زمان تعیین‌شده حدس بزنند، امتیاز پایه به‌علاوه‌ی جایزه‌ی سرعت (به نسبت زمان باقی‌مانده، تا دو برابر) می‌گیرند. «شانس طلایی» فقط یک بار برای هر تیم است و امتیاز را دو برابر می‌کند. بعد از تعداد نوبت تعیین‌شده، بیشترین امتیاز برنده است.</p>
     <button class="btn primary" onclick="$('#rules').classList.remove('on')">فهمیدم</button>
   </div>
 </div>
@@ -303,7 +359,8 @@ let used=new Set(store.get('huUsed',[]));
 function buildDeck(){let pool=[];cats.forEach(k=>ALL[k].w.forEach(w=>pool.push([k,w])));let fresh=pool.filter(x=>!used.has(x[1]));if(fresh.length<15){pool.forEach(x=>used.delete(x[1]));fresh=pool;store.set('huUsed',[...used])}deck=shuffle(fresh)}
 $('#startBtn').onclick=()=>{
   if(!cats.size){cats.add('animals');}
-  store.set('hu',{c:[...cats],t:secs,m:mode,n:TN.v,names:teamNames});
+  store.set('hu',{c:[...cats],t:secs,m:mode,n:TN.v,names:teamNames,g:gtype,tb:secsB,rb:roundsB});
+  if(gtype==='classic')return startB();
   buildDeck();
   const n=TN.v;
   G={teams:[...Array(n)].map((_,i)=>({name:n<2?'امتیاز شما':(teamNames[i]||'تیم '+fa(i+1)).trim()||'تیم '+fa(i+1),score:0})),cur:0,round:1};
@@ -369,7 +426,53 @@ $('#nextTeamBtn').onclick=()=>{
   G.cur=(G.cur+1)%G.teams.length;if(G.cur===0)G.round++;
   showTurn();
 };
-gameMenu({restart:()=>$('#startBtn').onclick(),restartText:'امتیاز همه‌ی تیم‌ها صفر می‌شود.',stop:()=>{clearInterval(tid);clearInterval(cdIv);if(R)R.left=0},pause:()=>{if($('#play').classList.contains('on'))clearInterval(tid)},resume:()=>{if($('#play').classList.contains('on')&&R&&R.left>0)runTick()}});
+
+/* ---------- حالت مرحله‌ای ---------- */
+let gtype=saved.g||'fast',secsB=saved.tb||60,roundsB=saved.rb||5;
+const GT={fast:'⚡ سرعتی',classic:'🎯 مرحله‌ای'};
+const GTN={fast:'در زمان هر دور، هر چند کلمه که می‌توانید؛ هر کلمه‌ی درست ۱ امتیاز.',classic:'هر نوبت یک کلمه با سطح و دسته‌ی دلخواه؛ امتیاز بر اساس سختی و سرعت.'};
+function gtUI(){$('#cardA').style.display=gtype==='fast'?'':'none';$('#cardB').style.display=gtype==='classic'?'':'none';$('#gtypeNote').textContent=GTN[gtype]}
+chips($('#gtype'),Object.entries(GT),k=>k===gtype,k=>{gtype=k;gtUI()});gtUI();
+chips($('#timesB'),[[30,'۳۰ ثانیه'],[45,'۴۵ ثانیه'],[60,'۶۰ ثانیه'],[90,'۹۰ ثانیه']],k=>k===secsB,k=>secsB=k);
+chips($('#roundsB'),[[3,'۳ نوبت'],[5,'۵ نوبت'],[8,'۸ نوبت']],k=>k===roundsB,k=>roundsB=k);
+const CATLV={animals:1,objects:1,foods:1,sports:1,actions:1,jobs:2,places:2,movies:2,iran:2,irmovies:3,proverbs:3,poems:3};
+const LV={1:{t:'آسان',p:10,e:'🟢'},2:{t:'متوسط',p:20,e:'🟡'},3:{t:'سخت',p:30,e:'🔴'}};
+function diffOf(k,w){let d=CATLV[k]||2;const n=w.trim().split(/\s+/).length;if(n>=4)d=3;else if(n>=2&&d<3)d++;else if(n===1&&[...w].length<=3&&d>1)d--;return d}
+let B=null,tidB=null;
+function startB(){const n=TN.v;B={teams:[...Array(n)].map((_,i)=>({name:n<2?'امتیاز شما':(teamNames[i]||'').trim()||'تیم '+fa(i+1),score:0,gold:false})),cur:0,turn:1,lv:2,cat:'*',gold:false};showTurnB()}
+function showTurnB(){const t=B.teams[B.cur];B.gold=false;
+  $('#turnTeamB').textContent=B.teams.length<2?'شما!':t.name;$('#roundNoB').textContent='نوبت '+fa(B.turn)+' از '+fa(roundsB);
+  const lb=$('#lvlB');lb.innerHTML='';[1,2,3].forEach(l=>{const b=document.createElement('button');b.className=B.lv===l?'on':'';b.innerHTML=LV[l].e+' '+LV[l].t+'<small>'+fa(LV[l].p)+' امتیاز</small>';b.onclick=()=>{B.lv=l;showTurnB()};lb.appendChild(b)});
+  const ck=[...cats];if(B.cat!=='*'&&!ck.includes(B.cat))B.cat='*';
+  chips($('#catB'),[['*','🎲 هر کدام']].concat(ck.map(k=>[k,ALL[k].e+' '+ALL[k].t])),k=>k===B.cat,k=>B.cat=k);
+  const gb=$('#goldB');gb.classList.remove('on');gb.disabled=t.gold;gb.style.opacity=t.gold?.35:1;$('#goldNote').textContent=t.gold?'این تیم شانس طلایی‌اش را استفاده کرده':'امتیاز دو برابر — فقط یک بار برای هر تیم';
+  gb.onclick=()=>{if(t.gold)return;B.gold=!B.gold;gb.classList.toggle('on',B.gold)};
+  const bd=$('#boardB');bd.innerHTML='';B.teams.forEach((x,i)=>{const d=document.createElement('div');d.className='li';d.innerHTML='<span></span><b>'+fa(x.score)+'</b>';d.firstChild.textContent=(i===B.cur?'👉 ':'')+x.name+(x.gold?' ✨':'');bd.appendChild(d)});
+  show('turnB')}
+function pickWordB(){const keys=B.cat==='*'?[...cats]:[B.cat];let pool=[];keys.forEach(k=>ALL[k].w.forEach(w=>pool.push([k,w])));
+  let c=pool.filter(x=>!used.has(x[1])&&diffOf(x[0],x[1])===B.lv);
+  if(!c.length)c=pool.filter(x=>!used.has(x[1]));
+  if(!c.length){pool.forEach(x=>used.delete(x[1]));c=pool.filter(x=>diffOf(x[0],x[1])===B.lv);if(!c.length)c=pool}
+  const x=pick(c);used.add(x[1]);store.set('huUsed',[...used].slice(-3000));B.k=x[0];B.w=x[1];B.d=diffOf(x[0],x[1])}
+function fillWordB(){$('#wB').textContent=B.w;$('#wB2').textContent=B.w;$('#wCat').textContent=ALL[B.k].e+' '+ALL[B.k].t;$('#wLvl').textContent=LV[B.lv].e+' '+LV[B.lv].t+(B.gold?' · ✨ طلایی':'')}
+$('#pickB').onclick=()=>{pickWordB();show('peekB')};
+$('#revealB').onclick=()=>{fillWordB();show('wordB')};
+$('#swapB').onclick=()=>{pickWordB();fillWordB()};
+function tickB(){clearInterval(tidB);tidB=setInterval(()=>{B.left--;$('#clockB').textContent=fmt(B.left);if(B.left<=5&&B.left>0){beep(900,.07);$('#clockB').style.color='var(--bad)'}if(B.left<=0){clearInterval(tidB);beep(300,.7);finishB(false)}},1000)}
+$('#goB').onclick=()=>{B.left=secsB;B.done=false;$('#clockB').textContent=fmt(B.left);$('#clockB').style.color='';$('#ptsB').textContent=LV[B.lv].e+' '+fa(LV[B.lv].p)+' امتیاز'+(B.gold?' ×۲':'');beep(660,.12);show('playB');tickB()};
+function finishB(ok){if(B.done)return;B.done=true;clearInterval(tidB);const t=B.teams[B.cur];const base=LV[B.lv].p;const bonus=ok?Math.round(base*B.left/secsB):0;const mult=B.gold?2:1;const total=ok?(base+bonus)*mult:0;
+  t.score+=total;if(B.gold)t.gold=true;beep(ok?1046:220,.3);
+  const box=$('#resBox');box.className='reveal '+(ok?'win':'lose');
+  box.innerHTML='<div class="emoji">'+(ok?'🎉':'⏰')+'</div><div class="big">'+(ok?'+'+fa(total):'۰')+'</div><div style="color:#fff;font-size:18px;font-weight:700"></div><div class="list" style="width:100%;max-width:300px"></div>';
+  box.children[2].textContent='«'+B.w+'»';
+  const L=box.querySelector('.list');const add=(a,b)=>{const d=document.createElement('div');d.className='li';d.style.background='#0003';d.innerHTML='<span>'+a+'</span><b>'+b+'</b>';L.appendChild(d)};
+  if(ok){add('امتیاز پایه ('+LV[B.lv].t+')',fa(base));add('جایزه‌ی سرعت ('+fa(B.left)+' ثانیه مانده)','+'+fa(bonus));if(B.gold)add('✨ شانس طلایی','×۲')}else{add('نتیجه','حدس نزدند');if(B.gold)add('✨ شانس طلایی','استفاده شد')}
+  show('resB')}
+$('#yesB').onclick=()=>finishB(true);$('#noB').onclick=()=>finishB(false);
+$('#nextB').onclick=()=>{B.cur=(B.cur+1)%B.teams.length;if(B.cur===0)B.turn++;if(B.turn>roundsB)return finalB();showTurnB()};
+function finalB(){G={teams:B.teams};$('#finishBtn').onclick()}
+$('#finishB').onclick=()=>sheet({title:'بازی تمام شود؟',text:'برنده بر اساس امتیاز فعلی اعلام می‌شود.',buttons:[{label:'بله، اعلام برنده',cls:'bad',fn:finalB},{label:'ادامه‌ی بازی',cls:'ghost'}]});
+gameMenu({restart:()=>$('#startBtn').onclick(),restartText:'امتیاز همه‌ی تیم‌ها صفر می‌شود.',stop:()=>{clearInterval(tid);clearInterval(cdIv);clearInterval(tidB);if(R)R.left=0;if(B)B.done=true},pause:()=>{if($('#play').classList.contains('on'))clearInterval(tid);if($('#playB').classList.contains('on'))clearInterval(tidB)},resume:()=>{if($('#play').classList.contains('on')&&R&&R.left>0)runTick();if($('#playB').classList.contains('on')&&B&&B.left>0&&!B.done)tickB()}});
 settingsReset(['hu']);
 </script>
 
