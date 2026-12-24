@@ -129,6 +129,7 @@ h1{font-size:clamp(23px,7vw,30px)}
     <div class="row"><div class="lbl">جاسوس‌ها همدیگر را بشناسند<small>هر جاسوس اسم بقیه‌ی جاسوس‌ها را می‌بیند</small></div><button class="toggle" id="know"></button></div>
     <div class="row"><div class="lbl">🎩 رئیس جاسوس‌ها<small>یکی از جاسوس‌ها سرنخ اضافه می‌گیرد</small></div><button class="toggle" id="boss"></button></div>
     <div id="bossOpts" style="margin-top:10px"><div class="chips" id="bossHint"></div></div>
+    <div class="row" style="margin-top:10px"><div class="lbl">😵‍💫 سردرگم<small id="confNote">یک نفر کلمه‌ی دیگری از همان دسته می‌گیرد و خودش هم خبر ندارد!</small></div><button class="toggle" id="conf"></button></div>
   </div>
   <div class="card">
     <h2>دسته‌بندی‌ها</h2>
@@ -178,6 +179,10 @@ h1{font-size:clamp(23px,7vw,30px)}
     <div class="muted">🕵️ جاسوس(ها)</div>
     <div style="font-size:24px;font-weight:900;margin-top:6px" id="resSpies"></div>
   </div>
+  <div class="card center" id="resConfBox" style="display:none">
+    <div class="muted">😵‍💫 سردرگم</div>
+    <div style="font-size:22px;font-weight:900;margin-top:6px" id="resConf"></div>
+  </div>
   <div class="grow"></div>
   <button class="btn primary" id="againBtn">دور بعد</button>
   <button class="btn ghost" onclick="show('setup')">تنظیمات</button>
@@ -191,6 +196,7 @@ h1{font-size:clamp(23px,7vw,30px)}
     <p>۱. گوشی دست‌به‌دست می‌چرخد و هر کس کارت خودش را می‌بیند. همه یک کلمه‌ی مشترک می‌بینند، به‌جز جاسوس که فقط می‌داند جاسوس است.</p>
     <p>۲. بازیکنان به نوبت از هم سؤال می‌پرسند تا بفهمند چه کسی کلمه را نمی‌داند. سؤال‌ها نباید آن‌قدر واضح باشند که کلمه لو برود!</p>
     <p>۳. هر وقت خواستید، یک نفر را متهم کنید و رأی بگیرید. اگر جاسوس پیدا شد، شهروندها برنده‌اند.</p>
+    <p>😵‍💫 <b>سردرگم</b> (اختیاری): یک نفر کلمه‌ی دیگری از همان دسته می‌گیرد و کارتش دقیقاً شبیه بقیه است، پس خودش هم نمی‌داند سردرگم است! او با بقیه‌ی شهروندها برنده یا بازنده می‌شود، ولی حرف‌هایش همه را گیج می‌کند.</p>
     <p>۴. جاسوس هر لحظه می‌تواند خودش را معرفی کند و کلمه را حدس بزند؛ اگر درست بگوید، او برنده است. اگر زمان تمام شود و جاسوس پیدا نشود، جاسوس برنده است.</p>
     <button class="btn primary" onclick="$('#rules').classList.remove('on')">فهمیدم</button>
   </div>
@@ -298,6 +304,9 @@ let hint=saved.h;const hb=$('#hint');hb.classList.toggle('on',hint);hb.onclick=(
 let know=!!saved.k,boss=!!saved.b,bossHint=saved.bh||'len';
 const kb=$('#know');kb.classList.toggle('on',know);kb.onclick=()=>{know=!know;kb.classList.toggle('on',know)};
 const bb=$('#boss');const bossUI=()=>{bb.classList.toggle('on',boss);$('#bossOpts').style.display=boss?'':'none'};bb.onclick=()=>{boss=!boss;bossUI()};bossUI();
+let conf=!!saved.cf;const cfb=$('#conf');cfb.classList.toggle('on',conf);cfb.onclick=()=>{conf=!conf;cfb.classList.toggle('on',conf);confNote()};
+function confNote(){const ok=P.v>=S.v+3;$('#confNote').textContent=conf&&!ok?'برای سردرگم حداقل '+fa(S.v+3)+' بازیکن لازم است (با '+fa(S.v)+' جاسوس).':'یک نفر کلمه‌ی دیگری از همان دسته می‌گیرد و خودش هم خبر ندارد!';$('#confNote').style.color=conf&&!ok?'var(--warn)':''}
+setTimeout(confNote);document.querySelectorAll('#sPlayers button,#sSpies button').forEach(b=>b.addEventListener('click',confNote));
 const BH={len:'تعداد حروف کلمه',letter:'یکی از حروف کلمه',both:'هر دو'};
 const bhBox=$('#bossHint');Object.entries(BH).forEach(([k,l])=>{const b=document.createElement('button');b.className='chip'+(k===bossHint?' on':'');b.textContent=l;b.onclick=()=>{bossHint=k;[...bhBox.children].forEach(c=>c.classList.remove('on'));b.classList.add('on')};bhBox.appendChild(b)});
 const letters=w=>[...w.replace(/[\s\u200c\u200f\u200e]/g,'')];
@@ -308,13 +317,15 @@ Object.entries(WORDS).forEach(([k,c])=>{const b=document.createElement('button')
 let G={},used=store.get('spyUsed',[]);
 function newRound(){
   const keys=[...cats];if(!keys.length){keys.push('places');cats.add('places')}
-  store.set('spy',{p:P.v,s:S.v,t:T.v,h:hint,c:keys,k:know,b:boss,bh:bossHint});
+  store.set('spy',{p:P.v,s:S.v,t:T.v,h:hint,c:keys,k:know,b:boss,bh:bossHint,cf:conf});
   let pool=[];keys.forEach(k=>WORDS[k].w.forEach(w=>pool.push([k,w])));
   let fresh=pool.filter(x=>!used.includes(x[1]));if(!fresh.length){used=[];fresh=pool}
   const [cat,word]=pick(fresh);used.push(word);store.set('spyUsed',used.slice(-900));
-  const spies=shuffle([...Array(P.v).keys()]).slice(0,S.v);
+  const order=shuffle([...Array(P.v).keys()]);const spies=order.slice(0,S.v);
+  let confI=-1,confWord='';
+  if(conf&&P.v>=S.v+3){const alt=WORDS[cat].w.filter(w=>w!==word);const altF=alt.filter(w=>!used.includes(w));confWord=pick(altF.length?altF:alt);confI=order[S.v];used.push(confWord);store.set('spyUsed',used.slice(-900))}
   const L=letters(word);
-  G={n:P.v,cat,word,spies,i:0,secs:T.v*60,left:T.v*60,names:useNames()?ed.names.slice(0,20):null,boss:boss?spies[0]:-1,bLen:L.length,bLetter:pick(L)};
+  G={n:P.v,cat,word,spies,confI,confWord,i:0,secs:T.v*60,left:T.v*60,names:useNames()?ed.names.slice(0,20):null,boss:boss?spies[0]:-1,bLen:L.length,bLetter:pick(L)};
   nextPass();
 }
 function nextPass(){
@@ -332,7 +343,7 @@ $('#seeBtn').onclick=()=>{
      +(hint?'<div class="pill" style="background:#ffffff1a;color:#fff;border:0">دسته‌بندی: '+WORDS[G.cat].t+'</div>':'')
      +(know&&G.spies.length>1?'<div class="pill" style="background:#ffffff1a;color:#fff;border:0">جاسوس‌های دیگر: '+G.spies.filter(x=>x!==G.i).map(x=>esc(pname(x))+(x===G.boss?' 🎩':'')).join('، ')+'</div>':'')
    :'<div class="emoji">'+WORDS[G.cat].e+'</div><div style="font-size:22px;font-weight:800">تو جاسوس نیستی! 🙂</div><p style="margin:0;color:#ffffffcc">کلمه را به خاطر بسپار. طوری درباره‌اش حرف بزن که جاسوس نفهمد کلمه چیست، و حواست باشد جاسوس را پیدا کنی.</p><div style="color:#ffffffcc">کلمه‌ی تو:</div><div class="big"></div><div class="pill" style="background:#0003;color:#fff;border:0">'+WORDS[G.cat].t+'</div>';
-  if(!isSpy)box.querySelector('.big').textContent=G.word;
+  if(!isSpy)box.querySelector('.big').textContent=G.i===G.confI?G.confWord:G.word;
   $('#cardCount').textContent=pname(G.i);
   show('card');
 };
@@ -349,7 +360,7 @@ $('#timerBtn').onclick=()=>{
     if(G.left<=0){stopTimer();beep(440,.6);setTimeout(()=>beep(330,.8),300);$('#timerBtn').textContent='زمان تمام شد!';}
   },1000);
 };
-$('#endBtn').onclick=()=>{stopTimer();$('#resWord').textContent=G.word;$('#resCat').textContent=WORDS[G.cat].e+' '+WORDS[G.cat].t;$('#resSpies').textContent=G.spies.sort((a,b)=>a-b).map(i=>pname(i)+(i===G.boss?' 🎩':'')).join(' و ');show('result')};
+$('#endBtn').onclick=()=>{stopTimer();$('#resWord').textContent=G.word;$('#resCat').textContent=WORDS[G.cat].e+' '+WORDS[G.cat].t;$('#resSpies').textContent=G.spies.sort((a,b)=>a-b).map(i=>pname(i)+(i===G.boss?' 🎩':'')).join(' و ');$('#resConfBox').style.display=G.confI>=0?'':'none';if(G.confI>=0){$('#resConf').textContent=pname(G.confI);const sm=document.createElement('div');sm.style.cssText='font-size:15px;font-weight:600;color:var(--muted);margin-top:2px';sm.textContent='کلمه‌اش: «'+G.confWord+'»';$('#resConf').appendChild(sm)}show('result')};
 $('#startBtn').onclick=newRound;$('#againBtn').onclick=newRound;
 function confirmExit(){$('#exitM').classList.add('on')}
 gameMenu({restart:newRound,restartText:'یک کلمه‌ی جدید انتخاب و کارت‌ها دوباره پخش می‌شود.',stop:stopTimer});
