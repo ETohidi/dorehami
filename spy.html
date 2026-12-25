@@ -130,7 +130,8 @@ h1{font-size:clamp(23px,7vw,30px)}
     <div class="row"><div class="lbl">🎩 رئیس جاسوس‌ها<small>یکی از جاسوس‌ها سرنخ اضافه می‌گیرد</small></div><button class="toggle" id="boss"></button></div>
     <div id="bossOpts" style="margin-top:10px"><div class="chips" id="bossHint"></div></div>
     <div class="row" style="margin-top:10px"><div class="lbl">😵‍💫 سردرگم<small>یک نفر دو کلمه می‌بیند: یکی درست و یکی غلط؛ باید بفهمد کدام درست است</small></div><button class="toggle" id="conf"></button></div>
-    <div class="row" style="margin-top:10px"><div class="lbl">🫥 بی‌خبر<small>یک نفر کلمه‌ی دیگری از همان دسته می‌گیرد و خودش هم خبر ندارد!</small></div><button class="toggle" id="unaw"></button></div>
+    <div style="margin-top:10px"><div class="lbl">🫥 بی‌خبر<small>یک نفر کلمه‌ی دیگری از همان دسته می‌گیرد و خودش هم خبر ندارد!</small></div>
+      <div class="chips" id="unaw" style="margin-top:8px"></div><p class="muted" id="unawNote" style="margin:6px 0 0;font-size:13px"></p></div>
     <p class="muted" id="extraNote" style="margin:6px 0 0;font-size:13px;color:var(--warn)"></p>
   </div>
   <div class="card">
@@ -203,7 +204,7 @@ h1{font-size:clamp(23px,7vw,30px)}
     <p>۲. بازیکنان به نوبت از هم سؤال می‌پرسند تا بفهمند چه کسی کلمه را نمی‌داند. سؤال‌ها نباید آن‌قدر واضح باشند که کلمه لو برود!</p>
     <p>۳. هر وقت خواستید، یک نفر را متهم کنید و رأی بگیرید. اگر جاسوس پیدا شد، شهروندها برنده‌اند.</p>
     <p>😵‍💫 <b>سردرگم</b> (اختیاری): یک نفر دو کلمه می‌بیند که یکی‌اش کلمه‌ی اصلی است و دیگری غلط. می‌داند سردرگم است و باید از حرف‌های بقیه بفهمد کدام درست است، بی‌آنکه لو برود و جاسوس به نظر برسد. او جزو شهروندهاست.</p>
-    <p>🫥 <b>بی‌خبر</b> (اختیاری): یک نفر کلمه‌ی دیگری از همان دسته می‌گیرد و کارتش دقیقاً شبیه بقیه است، پس خودش هم نمی‌داند کلمه‌اش فرق دارد! او هم جزو شهروندهاست، ولی حرف‌هایش همه را گیج می‌کند.</p>
+    <p>🫥 <b>بی‌خبر</b> (اختیاری): یک نفر کلمه‌ی دیگری از همان دسته می‌گیرد و کارتش دقیقاً شبیه بقیه است، پس خودش هم نمی‌داند کلمه‌اش فرق دارد! در تنظیمات انتخاب می‌کنید طرف کیست: <b>شهروند</b> (با شهروندها برنده می‌شود) یا <b>جاسوس</b> (اگر تا آخر پیدا نشود، با جاسوس‌ها برنده است؛ پس اگر فهمید کلمه‌اش فرق دارد، بهتر است خودش را پنهان کند).</p>
     <p>۴. جاسوس هر لحظه می‌تواند خودش را معرفی کند و کلمه را حدس بزند؛ اگر درست بگوید، او برنده است. اگر زمان تمام شود و جاسوس پیدا نشود، جاسوس برنده است.</p>
     <button class="btn primary" onclick="$('#rules').classList.remove('on')">فهمیدم</button>
   </div>
@@ -311,9 +312,11 @@ let hint=saved.h;const hb=$('#hint');hb.classList.toggle('on',hint);hb.onclick=(
 let know=!!saved.k,boss=!!saved.b,bossHint=saved.bh||'len';
 const kb=$('#know');kb.classList.toggle('on',know);kb.onclick=()=>{know=!know;kb.classList.toggle('on',know)};
 const bb=$('#boss');const bossUI=()=>{bb.classList.toggle('on',boss);$('#bossOpts').style.display=boss?'':'none'};bb.onclick=()=>{boss=!boss;bossUI()};bossUI();
-let conf=!!saved.cf,unaw=!!saved.uw;
-const cfb=$('#conf'),uwb=$('#unaw');cfb.classList.toggle('on',conf);uwb.classList.toggle('on',unaw);
-cfb.onclick=()=>{conf=!conf;cfb.classList.toggle('on',conf);extraNote()};uwb.onclick=()=>{unaw=!unaw;uwb.classList.toggle('on',unaw);extraNote()};
+let conf=!!saved.cf,unaw=saved.uw===true?'c':(saved.uw||'');
+const cfb=$('#conf');cfb.classList.toggle('on',conf);
+const UW=[['','خاموش'],['c','طرف شهروندها'],['s','طرف جاسوس‌ها']],UWN={'':'',c:'با شهروندها برنده یا بازنده می‌شود.',s:'اگر تا آخر پیدا نشود، با جاسوس‌ها برنده است.'};
+const uwBox=$('#unaw');UW.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='chip'+(k===unaw?' on':'');b.textContent=l;b.onclick=()=>{unaw=k;[...uwBox.children].forEach((c,i)=>c.classList.toggle('on',UW[i][0]===k));$('#unawNote').textContent=UWN[k];extraNote()};uwBox.appendChild(b)});$('#unawNote').textContent=UWN[unaw];
+cfb.onclick=()=>{conf=!conf;cfb.classList.toggle('on',conf);extraNote()};
 const needP=()=>S.v+(conf?1:0)+(unaw?1:0)+2;
 function extraNote(){const n=needP();$('#extraNote').textContent=(conf||unaw)&&P.v<n?'برای این نقش‌ها حداقل '+fa(n)+' بازیکن لازم است (با '+fa(S.v)+' جاسوس)؛ وگرنه این دور بدون آن‌ها بازی می‌شود.':''}
 setTimeout(extraNote);document.querySelectorAll('#sPlayers button,#sSpies button').forEach(b=>b.addEventListener('click',extraNote));
@@ -339,7 +342,7 @@ function newRound(){
     if(unaw){unawI=order[k++];unawWord=takeAlt([decoy])}
     store.set('spyUsed',used.slice(-900))}
   const L=letters(word);
-  G={n:P.v,cat,word,spies,confI,confPair,decoy,unawI,unawWord,i:0,secs:T.v*60,left:T.v*60,names:useNames()?ed.names.slice(0,20):null,boss:boss?spies[0]:-1,bLen:L.length,bLetter:pick(L)};
+  G={n:P.v,cat,word,spies,confI,confPair,decoy,unawI,unawWord,unawSide:unaw,i:0,secs:T.v*60,left:T.v*60,names:useNames()?ed.names.slice(0,20):null,boss:boss?spies[0]:-1,bLen:L.length,bLetter:pick(L)};
   nextPass();
 }
 function nextPass(){
@@ -377,7 +380,7 @@ $('#timerBtn').onclick=()=>{
 };
 $('#endBtn').onclick=()=>{stopTimer();$('#resWord').textContent=G.word;$('#resCat').textContent=WORDS[G.cat].e+' '+WORDS[G.cat].t;$('#resSpies').textContent=G.spies.sort((a,b)=>a-b).map(i=>pname(i)+(i===G.boss?' 🎩':'')).join(' و ');const sub=(el,t)=>{const sm=document.createElement('div');sm.style.cssText='font-size:15px;font-weight:600;color:var(--muted);margin-top:2px';sm.textContent=t;el.appendChild(sm)};
 $('#resConfBox').style.display=G.confI>=0?'':'none';if(G.confI>=0){$('#resConf').textContent=pname(G.confI);sub($('#resConf'),'کلمه‌ی غلطش: «'+G.decoy+'»')}
-$('#resUnawBox').style.display=G.unawI>=0?'':'none';if(G.unawI>=0){$('#resUnaw').textContent=pname(G.unawI);sub($('#resUnaw'),'کلمه‌اش: «'+G.unawWord+'»')}
+$('#resUnawBox').style.display=G.unawI>=0?'':'none';if(G.unawI>=0){$('#resUnaw').textContent=pname(G.unawI);sub($('#resUnaw'),'کلمه‌اش: «'+G.unawWord+'»');sub($('#resUnaw'),G.unawSide==='s'?'طرف جاسوس‌ها — اگر پیدا نشد، با جاسوس‌ها برنده است':'طرف شهروندها')}
 show('result')};
 $('#startBtn').onclick=newRound;$('#againBtn').onclick=newRound;
 function confirmExit(){$('#exitM').classList.add('on')}
